@@ -173,22 +173,40 @@
       color: #a78bfa;
     }
 
-    /* クライアント向け一言案内 */
+    /* ★ クライアント向け一言案内（DM直行リンクボタン化） ★ */
     .status-notice {
       font-size: 0.72rem;
       color: var(--text-sub);
       background-color: var(--bg-badge-stat);
-      display: inline-block;
-      padding: 5px 12px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 14px;
       border-radius: 20px;
       border: 1px solid var(--border-color);
       line-height: 1.35;
-      transition: background-color 0.3s ease, border-color 0.3s ease;
+      text-decoration: none;
+      transition: transform 0.2s ease, background-color 0.3s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .status-notice:hover {
+      transform: translateY(-1px);
+      border-color: #2563eb;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+      color: var(--text-main);
+    }
+    .status-notice:active {
+      transform: scale(0.97);
+    }
+    .status-notice-main {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 600;
     }
     .status-dot {
       color: #16a34a;
       font-size: 0.7rem;
-      margin-right: 2px;
+      margin-right: 4px;
     }
     .status-sub {
       display: block;
@@ -558,7 +576,7 @@
 
       .status-notice {
         font-size: 0.65rem;
-        padding: 4px 10px;
+        padding: 5px 10px;
         border-color: var(--border-color);
       }
       .status-sub {
@@ -732,7 +750,7 @@
   <div class="container" id="main-container">
     <!-- ★ ヘッダーとフィルターボタンの固定ブロック ★ -->
     <div class="sticky-header">
-      <!-- 右上テーマ切り替えボタン（固定ヘッダー内に移動） -->
+      <!-- 右上テーマ切り替えボタン -->
       <button class="theme-toggle-btn" id="theme-toggle-btn" title="テーマ切り替え">🌙</button>
 
       <header>
@@ -746,11 +764,13 @@
           <div class="stat-item stat-collab">Collab: <span class="stat-number" id="collab-count">-</span> Works</div>
         </div>
 
-        <!-- ★ 補足：クライアント向けの一言案内 ★ -->
-        <div class="status-notice">
-          <span class="status-dot">●</span> ご依頼・ご相談は X(旧Twitter) のDMまで
-          <span class="status-sub">（概要・納期・予算等を添えてお送りください）</span>
-        </div>
+        <!-- ★ 補足：クライアント向け一言案内（@arirevive のDM直行リンクボタン） ★ -->
+        <a href="https://x.com/direct_messages/create/arirevive" target="_blank" rel="noopener noreferrer" class="status-notice">
+          <span class="status-notice-main">
+            <span class="status-dot">●</span> ご依頼・ご相談は X(旧Twitter) のDMまで ↗
+          </span>
+          <span class="status-sub">（概要・納期・予算感等を添えてお送りください）</span>
+        </a>
       </header>
 
       <div class="filter-container" id="filter-container">
