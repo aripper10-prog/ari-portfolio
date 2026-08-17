@@ -90,7 +90,7 @@
       transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
-    /* ★ 右上テーマ切り替えボタン（固定ヘッダー内に配置） ★ */
+    /* ★ 右上テーマ切り替えボタン ★ */
     .theme-toggle-btn {
       position: absolute;
       top: 16px;
@@ -173,7 +173,7 @@
       color: #a78bfa;
     }
 
-    /* ★ クライアント向け一言案内（DM直行リンクボタン化） ★ */
+    /* ★ クライアント向け一言案内 ★ */
     .status-notice {
       font-size: 0.72rem;
       color: var(--text-sub);
@@ -362,7 +362,7 @@
       position: relative;
       width: 100%;
       padding-top: 56.25%;
-      background-color: #000;
+      background-color: #0f172a;
       overflow: hidden;
     }
     .thumbnail-wrapper img {
@@ -417,6 +417,22 @@
       overflow: hidden;
       position: relative;
       font-family: "Segoe UI", system-ui, sans-serif;
+    }
+
+    /* Weibo バッジ（右手前に表示） */
+    .weibo-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: linear-gradient(135deg, #e6162d, #b91c1c);
+      color: #ffffff;
+      font-size: 0.55rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+      z-index: 2;
     }
 
     /* 光の反射（Shimmer）共通アニメーション */
@@ -497,7 +513,7 @@
     .tag-動画 { background-color: #ffedd5; color: #9a3412; }
     .tag-default { background-color: #f1f5f9; color: #475569; }
 
-    /* スマホ表示時（画面幅600px以下） */
+    /* スマホ表示時 */
     @media (max-width: 600px) {
       body {
         background-image: none;
@@ -627,6 +643,12 @@
         font-size: 0.48rem;
         padding: 2px 6px;
       }
+      .weibo-badge {
+        font-size: 0.48rem;
+        padding: 1px 4px;
+        top: 4px;
+        right: 4px;
+      }
 
       .play-icon {
         width: 32px;
@@ -691,6 +713,40 @@
     }
     .modal.active .video-container iframe {
       opacity: 1;
+    }
+
+    /* Weiboフォールバック画面 */
+    .weibo-player-fallback {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #ffffff;
+      padding: 20px;
+      text-align: center;
+      gap: 12px;
+    }
+    .weibo-play-btn {
+      background: linear-gradient(135deg, #e6162d, #b91c1c);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 24px;
+      border-radius: 25px;
+      box-shadow: 0 4px 12px rgba(230, 22, 45, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .weibo-play-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(230, 22, 45, 0.6);
     }
 
     .modal-meta {
@@ -764,7 +820,7 @@
           <div class="stat-item stat-collab">Collab: <span class="stat-number" id="collab-count">-</span> Works</div>
         </div>
 
-        <!-- ★ 補足：クライアント向け一言案内（@arirevive のDM直行リンクボタン） ★ -->
+        <!-- ★ 補足：クライアント向け一言案内 ★ -->
         <a href="https://x.com/direct_messages/create/arirevive" target="_blank" rel="noopener noreferrer" class="status-notice">
           <span class="status-notice-main">
             <span class="status-dot">●</span> ご依頼・ご相談は X(旧Twitter) のDMまで ↗
@@ -827,6 +883,43 @@
       "コラボ": "PLe1yTjYpxYG4"
     };
 
+    // ★ 3. Weibo限定公開作品リスト（タイトル・サムネイル・公開日は適宜調整可能） ★
+    const WEIBO_WORKS = [
+      {
+        id: "weibo_5282239048319660",
+        title: "Edge of the Song / Mocha_c0re",
+        url: "https://weibo.com/7968050700/5282239048319660",
+        thumbnail: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=640&auto=format&fit=crop&q=60", // 任意のサムネイル画像URL
+        publishedAt: new Date("2020-03-26").getTime(),
+        tags: ["作詞"],
+        platform: "weibo",
+        isClientWork: true,
+        isCollabWork: false
+      },
+      {
+        id: "weibo_5197074586403504",
+        title: "キラキラ / ゆらそら",
+        url: "https://weibo.com/7988852586/5197074586403504",
+        thumbnail: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=640&auto=format&fit=crop&q=60",
+        publishedAt: new Date("2020-08-07").getTime(),
+        tags: ["作詞"],
+        platform: "weibo",
+        isClientWork: true,
+        isCollabWork: false
+      },
+      {
+        id: "weibo_5083608039555837",
+        title: "WHITE RAVEN / DollClass",
+        url: "https://weibo.com/1912968811/5083608039555837",
+        thumbnail: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=640&auto=format&fit=crop&q=60",
+        publishedAt: new Date("2024-09-28").getTime(),
+        tags: ["作詞"],
+        platform: "weibo",
+        isClientWork: true,
+        isCollabWork: false
+      }
+    ];
+
     let allWorksMap = new Map();
     let currentFilter = 'all';
 
@@ -844,7 +937,7 @@
     const collabCountEl = document.getElementById('collab-count');
     const themeToggleBtn = document.getElementById('theme-toggle-btn');
 
-    // ★ テーマ切り替え（ダークモード/ライトモード）の制御 ★
+    // テーマ切り替え初期化
     function initTheme() {
       const savedTheme = localStorage.getItem('portfolio-theme');
       if (savedTheme === 'dark') {
@@ -865,7 +958,7 @@
 
     initTheme();
 
-    // ページネーション（51個目以降もループして全件取得する処理）
+    // YouTube プレイリスト取得処理
     async function fetchPlaylist(tagName, playlistId) {
       if (!playlistId || playlistId.includes("ここに")) return;
 
@@ -900,6 +993,7 @@
                   title: title,
                   thumbnail: thumbnail,
                   publishedAt: 0,
+                  platform: "youtube",
                   isClientWork: (tagName === "依頼実績"),
                   isCollabWork: (tagName === "コラボ"),
                   tags: (tagName === "依頼実績" || tagName === "コラボ") ? [] : [tagName]
@@ -916,9 +1010,10 @@
       }
     }
 
-    // 動画本体の公開日時（動画投稿日）を取得してデータを更新する関数
+    // YouTube 公開日時一括取得
     async function fetchVideoDetails() {
-      const videoIds = Array.from(allWorksMap.keys());
+      const youtubeWorks = Array.from(allWorksMap.values()).filter(w => w.platform === 'youtube');
+      const videoIds = youtubeWorks.map(w => w.id);
       if (videoIds.length === 0) return;
 
       const chunks = [];
@@ -947,7 +1042,7 @@
       }
     }
 
-    // ★ 実績カウンターの数字を更新する関数 ★
+    // 実績カウンター更新
     function updateStatsCounter() {
       const worksArray = Array.from(allWorksMap.values());
       const totalCount = worksArray.length;
@@ -959,6 +1054,7 @@
       collabCountEl.textContent = collabCount;
     }
 
+    // 全データ読み込み＆結合処理
     async function fetchAllPlaylists() {
       const promises = [];
       for (const [tagName, playlistId] of Object.entries(PLAYLIST_IDS)) {
@@ -969,11 +1065,16 @@
 
       await Promise.all(promises);
       await fetchVideoDetails();
+
+      // ★ Weibo作品をリストに合流 ★
+      WEIBO_WORKS.forEach(work => {
+        allWorksMap.set(work.id, work);
+      });
+
       updateStatsCounter();
       renderWorks();
     }
 
-    // タグ用のクラス名（色分け）判定
     function getTagClass(tag) {
       const validTags = ['作詞', '作曲', 'MIX', '歌唱', '動画'];
       return validTags.includes(tag) ? `tag-${tag}` : 'tag-default';
@@ -983,12 +1084,12 @@
       grid.innerHTML = '';
       let worksArray = Array.from(allWorksMap.values());
       
-      // 1. フィルター処理
+      // フィルター処理
       let filteredWorks = currentFilter === 'all' 
         ? worksArray 
         : worksArray.filter(w => w.tags.includes(currentFilter));
 
-      // 2. ソート処理（動画自体の投稿日時で比較）
+      // ソート処理
       const sortOrder = sortSelect.value;
       filteredWorks.sort((a, b) => {
         return sortOrder === 'newest' 
@@ -1005,7 +1106,6 @@
         const card = document.createElement('div');
         card.className = 'card';
 
-        // バッジHTMLの生成
         let badgesHtml = '';
         if (work.isClientWork || work.isCollabWork) {
           badgesHtml += '<div class="badge-container">';
@@ -1014,9 +1114,12 @@
           badgesHtml += '</div>';
         }
 
+        const weiboBadgeHtml = work.platform === 'weibo' ? '<div class="weibo-badge">Weibo</div>' : '';
+
         card.innerHTML = `
           <div class="thumbnail-wrapper">
             ${badgesHtml}
+            ${weiboBadgeHtml}
             <img src="${work.thumbnail}" alt="${work.title}" loading="lazy">
             <div class="play-icon"></div>
           </div>
@@ -1049,7 +1152,19 @@
       rolesHtml += `担当: ${work.tags.map(t => `<span class="tag ${getTagClass(t)}">${t}</span>`).join('')}`;
       modalRoles.innerHTML = rolesHtml;
 
-      videoContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/${work.id}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      if (work.platform === 'weibo') {
+        videoContainer.innerHTML = `
+          <div class="weibo-player-fallback">
+            <p style="font-size:0.9rem; font-weight:600;">Weibo限定公開作品</p>
+            <p style="font-size:0.75rem; color:#94a3b8;">動画の直接再生、または公式ページでフル視聴できます</p>
+            <a href="${work.url}" target="_blank" rel="noopener noreferrer" class="weibo-play-btn">
+              Weiboで動画を見る ↗
+            </a>
+          </div>
+        `;
+      } else {
+        videoContainer.innerHTML = `<iframe src="https://www.youtube.com/embed/${work.id}?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      }
 
       modal.style.display = 'flex';
       requestAnimationFrame(() => {
@@ -1065,7 +1180,6 @@
       }, 250);
     }
 
-    // 滑らかなスライドアニメーション付きタグ切り替え処理
     function setFilterWithAnimation(newFilter, direction = 'left') {
       if (currentFilter === newFilter) return;
 
@@ -1096,7 +1210,6 @@
       }, 180);
     }
 
-    // フィルターボタンクリックイベント
     filterBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         const newFilter = btn.dataset.filter;
@@ -1108,7 +1221,6 @@
       });
     });
 
-    // ★ スマホ等での横スワイプ判定 ★
     let touchStartX = 0;
     let touchStartY = 0;
 
@@ -1138,7 +1250,6 @@
       }
     }, { passive: true });
 
-    // ソート順切り替えイベント
     sortSelect.addEventListener('change', () => {
       renderWorks();
     });
