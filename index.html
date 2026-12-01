@@ -684,6 +684,40 @@
     .modal-roles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; color: #94a3b8; }
     .modal-client-label { color: #f59e0b; font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 3px; margin-right: 4px; }
     .modal-collab-label { color: #a78bfa; font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 3px; margin-right: 4px; }
+
+    /* ★ モーダル内のAI雰囲気キーワード一覧 ★ */
+    .modal-ai-keywords {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #1e293b;
+    }
+    .modal-ai-label {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-right: 2px;
+      user-select: none;
+    }
+    .modal-ai-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background-color: rgba(129, 140, 248, 0.16);
+      color: #a5b4fc;
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .modal-ai-tag:hover {
+      background-color: rgba(129, 140, 248, 0.32);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
     .close-btn { position: absolute; top: -40px; right: 0; color: #fff; font-size: 28px; cursor: pointer; opacity: 0.8; transition: opacity 0.2s; }
     .close-btn:hover { opacity: 1; }
     .loading { text-align: center; color: var(--text-sub); font-size: 1.05rem; padding: 40px; grid-column: 1 / -1; }
@@ -774,6 +808,7 @@
       <div class="modal-meta">
         <div class="modal-title" id="modal-title"></div>
         <div class="modal-roles" id="modal-roles"></div>
+        <div class="modal-ai-keywords" id="modal-ai-keywords"></div>
       </div>
     </div>
   </div>
@@ -850,6 +885,7 @@
     const videoContainer = document.getElementById('video-container');
     const modalTitle = document.getElementById('modal-title');
     const modalRoles = document.getElementById('modal-roles');
+    const modalAiKeywords = document.getElementById('modal-ai-keywords');
     const closeBtn = document.getElementById('modal-close');
     const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
     const sortSelect = document.getElementById('sort-select');
@@ -1082,7 +1118,6 @@
       buildBackgroundAiIndex();
     }
 
-    // ★ 一致キーワード抽出ヘルパー（最大4個までバッジ表示用に保持） ★
     function extractMatchedKeywords(queryText) {
       aiMatchedKeywordsMap.clear();
       const normalized = queryText
@@ -1333,7 +1368,6 @@
 
         const weiboBadgeHtml = work.platform === 'weibo' ? '<div class="weibo-badge">Weibo</div>' : '';
 
-        // ★ AI検索ヒット時の一致キーワードバッジ生成 ★
         let aiKeywordsHtml = '';
         if (aiMatchedIds !== null) {
           const matchedKws = aiMatchedKeywordsMap.get(work.id) || [];
@@ -1382,6 +1416,28 @@
       }
       rolesHtml += `担当: ${work.tags.map(t => `<span class="tag ${getTagClass(t)}">${t}</span>`).join('')}`;
       modalRoles.innerHTML = rolesHtml;
+
+      // ★ モーダル内のAI雰囲気キーワード一覧＆タグクリック検索 ★
+      const keywords = aiKeywordsMap.get(work.id) || [];
+      if (keywords.length > 0) {
+        modalAiKeywords.style.display = 'flex';
+        modalAiKeywords.innerHTML = `
+          <span class="modal-ai-label">✨ 雰囲気:</span>
+          ${keywords.map(kw => `<button type="button" class="modal-ai-tag" data-kw="${kw}">#${kw}</button>`).join('')}
+        `;
+        modalAiKeywords.querySelectorAll('.modal-ai-tag').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const kw = btn.dataset.kw;
+            closeModal();
+            aiSearchInput.value = kw;
+            aiClearBtn.classList.add('visible');
+            executeHybridSearch(kw, true, kw);
+          });
+        });
+      } else {
+        modalAiKeywords.style.display = 'none';
+        modalAiKeywords.innerHTML = '';
+      }
 
       if (work.platform === 'weibo') {
         videoContainer.innerHTML = `
