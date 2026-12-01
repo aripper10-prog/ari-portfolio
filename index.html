@@ -702,7 +702,7 @@
             type="text"
             id="ai-search-input"
             class="ai-search-input"
-            placeholder="雰囲気・イメージで検索（例：ダーク、明るく元気、疾走感ロック）"
+            placeholder="雰囲気・イメージで検索（例：ロック、ダーク、アイドル、切ない）"
             maxlength="50"
             autocomplete="off"
           >
@@ -711,10 +711,10 @@
         </form>
 
         <div class="ai-presets" id="ai-presets">
-          <button type="button" class="ai-preset-chip" data-query="ダーク 重厚">#ダーク・重厚</button>
-          <button type="button" class="ai-preset-chip" data-query="明るい 元気 ポップ">#明るく元気</button>
-          <button type="button" class="ai-preset-chip" data-query="疾走感 ロック">#疾走感ロック</button>
-          <button type="button" class="ai-preset-chip" data-query="切ない エモい">#エモ・切ない</button>
+          <button type="button" class="ai-preset-chip" data-label="ロック・疾走感" data-query="ロック バンド ギター 激しい ラウド 疾走 熱い">#ロック・疾走感</button>
+          <button type="button" class="ai-preset-chip" data-label="ダーク・サイバー" data-query="ダーク クール サイバー テクノ デジタル 闇 影 激しい 重厚">#ダーク・サイバー</button>
+          <button type="button" class="ai-preset-chip" data-label="かわいい・アイドル" data-query="アイドル ポップ かわいい キュート 明るい 元気 爽やか キラキラ">#かわいい・アイドル</button>
+          <button type="button" class="ai-preset-chip" data-label="エモ・切ない" data-query="エモ 切ない 青春 恋 夜 涙 バラード ドラマチック">#エモ・切ない</button>
         </div>
 
         <div class="ai-status-bar" id="ai-status-bar">
@@ -811,9 +811,9 @@
       }
     ];
 
-    // キャッシュ用キー
-    const INDEX_CACHE_KEY = 'ari_portfolio_ai_index_v1';
-    const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v1';
+    // キャッシュ用キー（v2：高密度キーワード辞書対応）
+    const INDEX_CACHE_KEY = 'ari_portfolio_ai_index_v2';
+    const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v2';
 
     let allWorksMap = new Map();
     let aiKeywordsMap = new Map(); // id -> string[] (事前索引キーワード)
@@ -984,7 +984,6 @@
       const allIds = Array.from(allWorksMap.keys());
       if (allIds.length === 0) return;
 
-      // 1. localStorage からキャッシュを読み込み
       try {
         const cached = JSON.parse(localStorage.getItem(INDEX_CACHE_KEY) || '{}');
         Object.entries(cached).forEach(([id, kws]) => {
@@ -992,7 +991,6 @@
         });
       } catch (_) {}
 
-      // 未索引の作品だけ抽出（初回は全件、2回目以降は新着分のみ）
       const missingWorks = Array.from(allWorksMap.values())
         .filter(w => !aiKeywordsMap.has(w.id))
         .map(w => ({
@@ -1042,17 +1040,14 @@
         allWorksMap.set(work.id, work);
       });
 
-      // 画面描画を最優先で即時完了させる
       updateStatsCounter();
       renderWorks();
 
-      // 裏側でAI雰囲気索引を準備（初回のみAPI実行、次回から0ms）
       buildBackgroundAiIndex();
     }
 
-    // ★ 高速ローカル検索（0.01秒）：事前キーワード＋タイトル＋タグ＋概要欄でスコアリング ★
+    // ★ 高速ローカル検索（0.01秒）：事前キーワード＋タイトル＋タグ＋概要欄でORスコアリング ★
     function searchLocalIndex(queryText) {
-      // 句読点・助詞的な繋ぎ語を軽く除去してトークン化
       const normalized = queryText
         .toLowerCase()
         .replace(/[・、。,.\s ]+/g, ' ')
@@ -1086,7 +1081,7 @@
       return scored.map(s => s.id);
     }
 
-    function applyAiResultState(queryText, matchedIds, sourceLabel) {
+    function applyAiResultState(displayLabel, matchedIds, sourceLabel) {
       aiMatchedIds = matchedIds;
 
       if (sortSelect.value !== 'relevance') {
@@ -1097,14 +1092,15 @@
 
       aiPresets.style.display = 'none';
       aiStatusBar.classList.add('visible');
-      aiStatusText.textContent = `✨「${queryText}」${sourceLabel}（${matchedIds.length}件）`;
+      aiStatusText.textContent = `✨「${displayLabel}」${sourceLabel}（${matchedIds.length}件）`;
 
       renderWorks();
     }
 
-    // ★ ハイブリッド検索実行（1. キャッシュ → 2. ローカル0.01秒検索 → 3. 未ヒット時のみリアルタイムGemini） ★
-    async function executeHybridSearch(queryText, forceRealtimeFallback = true) {
+    // ★ ハイブリッド検索実行（displayLabel で表示用ラベルを分離対応） ★
+    async function executeHybridSearch(queryText, forceRealtimeFallback = true, displayLabel = null) {
       const trimmed = queryText.trim();
+      const labelToShow = (displayLabel || trimmed).trim();
       if (!trimmed) {
         clearAiSearch();
         return;
@@ -1112,20 +1108,19 @@
 
       // 1. クエリキャッシュにあれば即返却
       if (queryCacheMap.has(trimmed)) {
-        applyAiResultState(trimmed, queryCacheMap.get(trimmed), '');
+        applyAiResultState(labelToShow, queryCacheMap.get(trimmed), '');
         return;
       }
 
       // 2. ローカル事前索引で即時検索（0.01秒）
       const localMatches = searchLocalIndex(trimmed);
       if (localMatches.length > 0) {
-        applyAiResultState(trimmed, localMatches, '');
+        applyAiResultState(labelToShow, localMatches, '');
         return;
       }
 
-      // 入力途中のデバウンス検索なら、0件でもまだAPIは叩かず待つ
       if (!forceRealtimeFallback) {
-        applyAiResultState(trimmed, [], '');
+        applyAiResultState(labelToShow, [], '');
         return;
       }
 
@@ -1166,7 +1161,7 @@
 
         queryCacheMap.set(trimmed, matched);
         saveQueryCache();
-        applyAiResultState(trimmed, matched, '');
+        applyAiResultState(labelToShow, matched, '');
       } catch (err) {
         console.error(err);
         let errLabel = '（検索エラー・時間をおいてお試しください）';
@@ -1175,7 +1170,7 @@
         } else if (err.message === 'INVALID_QUERY') {
           errLabel = '（使用できない文字が含まれています）';
         }
-        applyAiResultState(trimmed, [], errLabel);
+        applyAiResultState(labelToShow, [], errLabel);
       } finally {
         aiSearchBtn.disabled = false;
         aiSearchBtn.textContent = 'AI検索';
@@ -1203,7 +1198,6 @@
       executeHybridSearch(aiSearchInput.value, true);
     });
 
-    // 入力中もローカル索引でリアルタイム絞り込み（職域フィルタ並みの即応性）
     aiSearchInput.addEventListener('input', () => {
       const val = aiSearchInput.value;
       if (val.length > 0) {
@@ -1224,12 +1218,14 @@
     aiClearBtn.addEventListener('click', clearAiSearch);
     aiStatusReset.addEventListener('click', clearAiSearch);
 
+    // プリセットチップクリック時：検索窓には短いラベルを表示し、内部では類義語拡張クエリで検索
     document.querySelectorAll('.ai-preset-chip').forEach(chip => {
       chip.addEventListener('click', () => {
-        const q = chip.dataset.query;
-        aiSearchInput.value = q;
+        const expandedQuery = chip.dataset.query;
+        const shortLabel = chip.dataset.label || expandedQuery;
+        aiSearchInput.value = shortLabel;
         aiClearBtn.classList.add('visible');
-        executeHybridSearch(q, true);
+        executeHybridSearch(expandedQuery, true, shortLabel);
       });
     });
 
