@@ -811,13 +811,12 @@
       }
     ];
 
-    // キャッシュ用キー（v2：高密度キーワード辞書対応）
-    const INDEX_CACHE_KEY = 'ari_portfolio_ai_index_v2';
-    const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v2';
+    const INDEX_CACHE_KEY = 'ari_portfolio_ai_index_v3';
+    const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v3';
 
     let allWorksMap = new Map();
-    let aiKeywordsMap = new Map(); // id -> string[] (事前索引キーワード)
-    let queryCacheMap = new Map(); // query -> id[] (リアルタイム検索結果キャッシュ)
+    let aiKeywordsMap = new Map();
+    let queryCacheMap = new Map();
     let isIndexingInBackground = false;
 
     let currentFilter = 'all';
@@ -869,7 +868,6 @@
 
     initTheme();
 
-    // クエリキャッシュ復元
     try {
       const savedQueries = JSON.parse(sessionStorage.getItem(QUERY_CACHE_KEY) || '{}');
       Object.entries(savedQueries).forEach(([k, v]) => queryCacheMap.set(k, v));
@@ -901,11 +899,18 @@
 
           if (data.items) {
             data.items.forEach(item => {
-              const videoId = item.snippet.resourceId.videoId;
-              const title = item.snippet.title;
-              const thumbnail = item.snippet.thumbnails.high 
-                ? item.snippet.thumbnails.high.url 
-                : item.snippet.thumbnails.default.url;
+              const snippet = item.snippet;
+              if (!snippet || !snippet.resourceId) return;
+
+              const title = snippet.title || '';
+              // 非公開・削除済み動画のサムネイル欠落エラーを防止
+              if (title === 'Private video' || title === 'Deleted video') return;
+
+              const thumbs = snippet.thumbnails || {};
+              const thumbnail = thumbs.high?.url || thumbs.medium?.url || thumbs.default?.url;
+              if (!thumbnail) return;
+
+              const videoId = snippet.resourceId.videoId;
 
               if (allWorksMap.has(videoId)) {
                 const existingWork = allWorksMap.get(videoId);
@@ -979,7 +984,7 @@
       collabCountEl.textContent = worksArray.filter(w => w.isCollabWork).length;
     }
 
-    // ★ バックグラウンドで事前索引（雰囲気キーワード辞書）を構築＆キャッシュ ★
+    // ★ 25曲ずつ分割して並列でAIキーワード辞書を構築＆キャッシュ ★
     async function buildBackgroundAiIndex() {
       const allIds = Array.from(allWorksMap.keys());
       if (allIds.length === 0) return;
@@ -1003,23 +1008,36 @@
       if (missingWorks.length === 0) return;
 
       isIndexingInBackground = true;
+      const CHUNK_SIZE = 25;
+      const chunks = [];
+      for (let i = 0; i < missingWorks.length; i += CHUNK_SIZE) {
+        chunks.push(missingWorks.slice(i, i + CHUNK_SIZE));
+      }
+
       try {
-        const response = await fetch('/api/search', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode: 'index', works: missingWorks })
-        });
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data.index)) {
-            data.index.forEach(entry => {
-              if (entry.id && Array.isArray(entry.keywords)) {
-                aiKeywordsMap.set(entry.id, entry.keywords);
-              }
+        await Promise.all(
+          chunks.map(async (chunk) => {
+            const response = await fetch('/api/search', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mode: 'index', works: chunk })
             });
-            localStorage.setItem(INDEX_CACHE_KEY, JSON.stringify(Object.fromEntries(aiKeywordsMap)));
-          }
-        }
+            if (response.ok) {
+              const data = await response.json();
+              if (Array.isArray(data.index)) {
+                data.index.forEach(entry => {
+                  if (entry.id && Array.isArray(entry.keywords)) {
+                    aiKeywordsMap.set(entry.id, entry.keywords);
+                  }
+                });
+                localStorage.setItem(INDEX_CACHE_KEY, JSON.stringify(Object.fromEntries(aiKeywordsMap)));
+              }
+            } else {
+              const errBody = await response.text();
+              console.warn('AI index chunk failed:', response.status, errBody);
+            }
+          })
+        );
       } catch (err) {
         console.warn('Background AI indexing skipped:', err);
       } finally {
@@ -1046,7 +1064,6 @@
       buildBackgroundAiIndex();
     }
 
-    // ★ 高速ローカル検索（0.01秒）：事前キーワード＋タイトル＋タグ＋概要欄でORスコアリング ★
     function searchLocalIndex(queryText) {
       const normalized = queryText
         .toLowerCase()
@@ -1097,7 +1114,6 @@
       renderWorks();
     }
 
-    // ★ ハイブリッド検索実行（displayLabel で表示用ラベルを分離対応） ★
     async function executeHybridSearch(queryText, forceRealtimeFallback = true, displayLabel = null) {
       const trimmed = queryText.trim();
       const labelToShow = (displayLabel || trimmed).trim();
@@ -1106,13 +1122,11 @@
         return;
       }
 
-      // 1. クエリキャッシュにあれば即返却
       if (queryCacheMap.has(trimmed)) {
         applyAiResultState(labelToShow, queryCacheMap.get(trimmed), '');
         return;
       }
 
-      // 2. ローカル事前索引で即時検索（0.01秒）
       const localMatches = searchLocalIndex(trimmed);
       if (localMatches.length > 0) {
         applyAiResultState(labelToShow, localMatches, '');
@@ -1124,7 +1138,6 @@
         return;
       }
 
-      // 3. ローカルでヒットしない自由文・抽象表現はリアルタイムGeminiへフォールバック
       aiSearchBtn.disabled = true;
       aiSearchBtn.textContent = 'AI解析中...';
 
@@ -1147,12 +1160,8 @@
         });
 
         if (!response.ok) {
-          if (response.status === 429) {
-            throw new Error('RATE_LIMIT');
-          }
-          if (response.status === 400) {
-            throw new Error('INVALID_QUERY');
-          }
+          if (response.status === 429) throw new Error('RATE_LIMIT');
+          if (response.status === 400) throw new Error('INVALID_QUERY');
           throw new Error('SEARCH_FAILED');
         }
 
@@ -1218,7 +1227,6 @@
     aiClearBtn.addEventListener('click', clearAiSearch);
     aiStatusReset.addEventListener('click', clearAiSearch);
 
-    // プリセットチップクリック時：検索窓には短いラベルを表示し、内部では類義語拡張クエリで検索
     document.querySelectorAll('.ai-preset-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         const expandedQuery = chip.dataset.query;
