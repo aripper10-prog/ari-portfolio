@@ -226,7 +226,7 @@
       margin-right: 6px;
       user-select: none;
     }
-    .ai-search-input {
+    .ai-search- {
       flex: 1;
       border: none;
       background: transparent;
@@ -235,7 +235,7 @@
       outline: none;
       min-width: 0;
     }
-    .ai-search-input::placeholder {
+    .ai-search-::placeholder {
       color: var(--text-sub);
       opacity: 0.75;
     }
@@ -607,7 +607,7 @@
       .stat-number { font-size: 0.72rem; }
       .status-notice { font-size: 0.65rem; padding: 5px 10px; border-color: var(--border-color); }
       .status-sub { font-size: 0.6rem; }
-      .ai-search-input { font-size: 0.74rem; }
+      .ai-search- { font-size: 0.74rem; }
       .ai-search-btn { font-size: 0.68rem; padding: 4px 10px; }
       .ai-preset-chip { font-size: 0.62rem; padding: 2px 7px; }
       .filter-btn { padding: 5px 10px; font-size: 0.72rem; }
@@ -699,12 +699,13 @@
         <form class="ai-search-box" id="ai-search-form">
           <span class="ai-search-icon">✨</span>
           <input
-            type="text"
-            id="ai-search-input"
-            class="ai-search-input"
-            placeholder="雰囲気・イメージで検索（例：ダーク、明るく元気、疾走感ロック）"
-            autocomplete="off"
-          >
+  type="text"
+  id="ai-search-input"
+  class="ai-search-input"
+  placeholder="雰囲気・イメージで検索（例：ダーク、明るく元気、疾走感ロック）"
+  maxlength="50"
+  autocomplete="off"
+>
           <button type="button" id="ai-clear-btn" class="ai-clear-btn" title="検索をクリア">&times;</button>
           <button type="submit" id="ai-search-btn" class="ai-search-btn">AI検索</button>
         </form>
@@ -1150,7 +1151,15 @@
           })
         });
 
-        if (!response.ok) throw new Error('Search API failed');
+if (!response.ok) {
+          if (response.status === 429) {
+            throw new Error('RATE_LIMIT');
+          }
+          if (response.status === 400) {
+            throw new Error('INVALID_QUERY');
+          }
+          throw new Error('SEARCH_FAILED');
+        }
 
         const data = await response.json();
         const matched = Array.isArray(data.matchedIds) ? data.matchedIds : [];
@@ -1160,7 +1169,13 @@
         applyAiResultState(trimmed, matched, '');
       } catch (err) {
         console.error(err);
-        applyAiResultState(trimmed, [], '');
+        let errLabel = '（検索エラー・時間をおいてお試しください）';
+        if (err.message === 'RATE_LIMIT') {
+          errLabel = '（検索回数の上限に達しました・1分ほどお待ちください）';
+        } else if (err.message === 'INVALID_QUERY') {
+          errLabel = '（使用できない文字が含まれています）';
+        }
+        applyAiResultState(trimmed, [], errLabel);
       } finally {
         aiSearchBtn.disabled = false;
         aiSearchBtn.textContent = 'AI検索';
