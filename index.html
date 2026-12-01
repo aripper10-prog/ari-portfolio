@@ -6,10 +6,7 @@
   <title>ari's CREATOR PORTFOLIO</title>
   <style>
     :root {
-      /* ★ PC背景画像のファイル名（GitHubに上げた画像名） */
       --bg-image: url('bg.png'); 
-
-      /* ライトモード（デフォルト）のカラー設定 */
       --bg-overlay: transparent;
       --bg-container: rgba(255, 255, 255, 0.85);
       --bg-sticky: rgba(255, 255, 255, 0.95);
@@ -25,7 +22,6 @@
       --ai-bg: rgba(99, 102, 241, 0.08);
     }
 
-    /* ★ ダークモード時のカラー設定 ★ */
     body.dark-mode {
       --bg-overlay: rgba(15, 23, 42, 0.85);
       --bg-container: rgba(15, 23, 42, 0.88);
@@ -52,7 +48,6 @@
       background-attachment: fixed;
       color: var(--text-main);
       transition: background-color 0.3s ease, color 0.3s ease;
-      
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -61,26 +56,22 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ★ 中央の小窓ウィンドウ ★ */
     .container { 
       width: 90%;                      
       max-width: 760px;               
       height: 85vh;
       margin: 0 auto; 
       padding: 0 24px 24px 24px;
-      
       background-color: var(--bg-container); 
       backdrop-filter: blur(12px);                 
       border-radius: 16px;                         
       border: 1px solid var(--border-color);   
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);  
-      
       overflow-y: auto;
       position: relative;
       transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
-    /* ★ ヘッダー＋ボタン全体を最上部に固定 ★ */
     .sticky-header {
       position: sticky;
       top: 0;
@@ -94,7 +85,6 @@
       transition: background-color 0.3s ease, border-color 0.3s ease;
     }
 
-    /* ★ 右上テーマ切り替えボタン ★ */
     .theme-toggle-btn {
       position: absolute;
       top: 16px;
@@ -138,7 +128,6 @@
       text-transform: uppercase;
     }
 
-    /* ★ 実績自動カウンター ★ */
     .stats-counter {
       display: flex;
       justify-content: center;
@@ -169,7 +158,6 @@
     .stat-client .stat-number { color: #f59e0b; }
     .stat-collab .stat-number { color: #a78bfa; }
 
-    /* ★ クライアント向け一言案内 ★ */
     .status-notice {
       font-size: 0.72rem;
       color: var(--text-sub);
@@ -294,7 +282,6 @@
       cursor: wait;
     }
 
-    /* サジェストチップ＆検索ステータス */
     .ai-presets {
       display: flex;
       flex-wrap: wrap;
@@ -327,9 +314,7 @@
       padding: 3px 12px;
       border-radius: 14px;
     }
-    .ai-status-bar.visible {
-      display: inline-flex;
-    }
+    .ai-status-bar.visible { display: inline-flex; }
     .ai-status-reset {
       background: none;
       border: none;
@@ -338,11 +323,8 @@
       font-size: 0.68rem;
       cursor: pointer;
     }
-    .ai-status-reset:hover {
-      color: var(--text-main);
-    }
+    .ai-status-reset:hover { color: var(--text-main); }
 
-    /* フィルターボタン & 並べ替え & Shop */
     .filter-container {
       display: flex;
       flex-wrap: wrap;
@@ -367,7 +349,6 @@
     .filter-btn:hover { opacity: 0.9; transform: translateY(-1px); }
     .filter-btn:active { transform: scale(0.92); }
 
-    /* フィルターボタンのカテゴリ別カラー */
     .filter-btn[data-filter="all"] { background-color: var(--bg-card); color: var(--text-sub); border-color: var(--theme-btn-border); }
     .filter-btn[data-filter="all"].active { background-color: #0f172a; color: #ffffff; border-color: #0f172a; }
     body.dark-mode .filter-btn[data-filter="all"].active { background-color: #38bdf8; color: #0f172a; border-color: #38bdf8; }
@@ -387,7 +368,6 @@
     .filter-btn[data-filter="動画"] { background-color: #fff7ed; color: #9a3412; border-color: #fed7aa; }
     .filter-btn[data-filter="動画"].active { background-color: #ea580c; color: #ffffff; border-color: #ea580c; }
 
-    /* 並べ替えセレクトボックス */
     .sort-select {
       background-color: var(--bg-card);
       color: var(--text-sub);
@@ -405,7 +385,6 @@
       color: var(--text-main);
     }
 
-    /* Shopボタン */
     .shop-btn {
       background: linear-gradient(135deg, #0f172a, #334155);
       color: #ffffff;
@@ -421,9 +400,7 @@
       transition: transform 0.15s ease, box-shadow 0.2s ease;
       user-select: none;
     }
-    body.dark-mode .shop-btn {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    }
+    body.dark-mode .shop-btn { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
     .shop-btn:hover {
       transform: translateY(-1px);
       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
@@ -431,13 +408,8 @@
     }
     .shop-btn:active { transform: scale(0.93); }
 
-    /* 横スワイプ用アニメーションラッパー */
-    .grid-wrapper {
-      overflow: hidden;
-      width: 100%;
-    }
+    .grid-wrapper { overflow: hidden; width: 100%; }
 
-    /* 作品グリッド */
     .grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -448,13 +420,11 @@
     @media (min-width: 500px) { .grid { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, 1fr); } }
 
-    /* スワイプ切り替え時の移動クラス */
     .grid.slide-out-left  { transform: translateX(-35px); opacity: 0; }
     .grid.slide-out-right { transform: translateX(35px); opacity: 0; }
     .grid.slide-in-left   { transform: translateX(-35px); opacity: 0; }
     .grid.slide-in-right  { transform: translateX(35px); opacity: 0; }
 
-    /* 動画カード */
     .card {
       background-color: var(--bg-card);
       border-radius: 8px;
@@ -465,14 +435,10 @@
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
       display: flex;
       flex-direction: column;
-      
       opacity: 0;
       transform: translateY(12px);
     }
-    .card.appear {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .card.appear { opacity: 1; transform: translateY(0); }
     .card:hover {
       transform: translateY(-4px);
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
@@ -492,11 +458,8 @@
       object-fit: cover;
       transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .card:hover .thumbnail-wrapper img {
-      transform: scale(1.05);
-    }
+    .card:hover .thumbnail-wrapper img { transform: scale(1.05); }
 
-    /* ★ 左上バッジ共通設定 ★ */
     .badge-container {
       position: absolute;
       top: 8px;
@@ -506,8 +469,6 @@
       gap: 4px;
       z-index: 2;
     }
-
-    /* Client Work バッジ（ゴールド） */
     .client-badge {
       background: linear-gradient(135deg, #d97706, #b45309);
       color: #ffffff;
@@ -522,8 +483,6 @@
       position: relative;
       font-family: inherit;
     }
-
-    /* Collab バッジ（ヴァイオレットパープル） */
     .collab-badge {
       background: linear-gradient(135deg, #7c3aed, #5b21b6);
       color: #ffffff;
@@ -538,8 +497,6 @@
       position: relative;
       font-family: "Segoe UI", system-ui, sans-serif;
     }
-
-    /* Weibo バッジ（右手前に表示） */
     .weibo-badge {
       position: absolute;
       top: 8px;
@@ -555,7 +512,6 @@
       z-index: 2;
     }
 
-    /* 光の反射（Shimmer）共通アニメーション */
     .client-badge::after, .collab-badge::after {
       content: '';
       position: absolute;
@@ -563,12 +519,7 @@
       left: -50%;
       width: 200%;
       height: 200%;
-      background: linear-gradient(
-        60deg,
-        transparent 30%,
-        rgba(255, 255, 255, 0.45) 50%,
-        transparent 70%
-      );
+      background: linear-gradient(60deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
       transform: rotate(30deg);
       animation: shimmer 4s infinite ease-in-out;
     }
@@ -617,7 +568,6 @@
       color: var(--text-main);
     }
     
-    /* カード内の担当バッジ */
     .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
     .tag {
       font-size: 0.68rem;
@@ -633,246 +583,89 @@
     .tag-動画 { background-color: #ffedd5; color: #9a3412; }
     .tag-default { background-color: #f1f5f9; color: #475569; }
 
-    /* スマホ表示時 */
     @media (max-width: 600px) {
-      body {
-        background-image: none;
-        background-color: #f8fafc;
-        padding: 0;
-        display: block;
-      }
+      body { background-image: none; background-color: #f8fafc; padding: 0; display: block; }
       body.dark-mode { background-color: #0f172a; }
-
       .container {
-        width: 100%;
-        height: auto;
-        min-height: 100vh;
-        border-radius: 0;
-        border: none;
-        box-shadow: none;
-        background-color: #ffffff;
-        padding: 0 12px 24px 12px;
-        overflow-y: visible;
+        width: 100%; height: auto; min-height: 100vh;
+        border-radius: 0; border: none; box-shadow: none;
+        background-color: #ffffff; padding: 0 12px 24px 12px; overflow-y: visible;
       }
       body.dark-mode .container { background-color: #0f172a; }
-      
-      .theme-toggle-btn {
-        top: 12px;
-        right: 12px;
-        width: 30px;
-        height: 30px;
-        font-size: 0.95rem;
-      }
-
+      .theme-toggle-btn { top: 12px; right: 12px; width: 30px; height: 30px; font-size: 0.95rem; }
       .sticky-header {
-        margin: 0 -12px 12px -12px;
-        padding: 14px 12px 10px 12px;
-        border-radius: 0;
-        background-image: none;
-        background-color: rgba(255, 255, 255, 0.98);
+        margin: 0 -12px 12px -12px; padding: 14px 12px 10px 12px;
+        border-radius: 0; background-image: none; background-color: rgba(255, 255, 255, 0.98);
         border-bottom: 1px solid var(--border-color);
       }
       body.dark-mode .sticky-header { background-color: rgba(15, 23, 42, 0.98); }
-
-      header {
-        margin-bottom: 4px;
-        padding-right: 28px;
-        padding-left: 0;
-      }
-      header h1 {
-        font-size: 1.15rem;
-        color: var(--text-main);
-        font-weight: 800;
-        text-shadow: none;
-      }
-      header p {
-        color: var(--text-sub);
-        font-weight: 600;
-        text-shadow: none;
-      }
-
-      .stats-counter {
-        gap: 6px;
-        font-size: 0.63rem;
-        margin-top: 6px;
-        margin-bottom: 4px;
-      }
+      header { margin-bottom: 4px; padding-right: 28px; padding-left: 0; }
+      header h1 { font-size: 1.15rem; color: var(--text-main); font-weight: 800; text-shadow: none; }
+      header p { color: var(--text-sub); font-weight: 600; text-shadow: none; }
+      .stats-counter { gap: 6px; font-size: 0.63rem; margin-top: 6px; margin-bottom: 4px; }
       .stat-item { padding: 2px 7px; }
       .stat-number { font-size: 0.72rem; }
-
-      .status-notice {
-        font-size: 0.65rem;
-        padding: 5px 10px;
-        border-color: var(--border-color);
-      }
+      .status-notice { font-size: 0.65rem; padding: 5px 10px; border-color: var(--border-color); }
       .status-sub { font-size: 0.6rem; }
-
       .ai-search-input { font-size: 0.74rem; }
       .ai-search-btn { font-size: 0.68rem; padding: 4px 10px; }
       .ai-preset-chip { font-size: 0.62rem; padding: 2px 7px; }
-
       .filter-btn { padding: 5px 10px; font-size: 0.72rem; }
       .sort-select { padding: 4px 8px; font-size: 0.72rem; }
       .shop-btn { padding: 4px 10px; font-size: 0.72rem; }
-
-      .grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 10px !important;
-      }
-
+      .grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
       .card-info { padding: 8px 6px; }
-      .card-title {
-        font-size: 0.74rem;
-        margin-bottom: 6px;
-        line-height: 1.3;
-      }
+      .card-title { font-size: 0.74rem; margin-bottom: 6px; line-height: 1.3; }
       .tag { font-size: 0.6rem; padding: 2px 5px; }
-      
       .badge-container { top: 4px; left: 4px; gap: 2px; }
       .client-badge { font-size: 0.5rem; padding: 2px 5px; }
       .collab-badge { font-size: 0.48rem; padding: 2px 6px; }
       .weibo-badge { font-size: 0.48rem; padding: 1px 4px; top: 4px; right: 4px; }
-
       .play-icon { width: 32px; height: 32px; }
       .play-icon::after { border-width: 5px 0 5px 9px; }
     }
 
-    /* モーダル */
     .modal {
-      display: none;
-      position: fixed;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      background-color: rgba(0,0,0,0);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0); z-index: 1000;
+      align-items: center; justify-content: center; padding: 20px;
       transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .modal.active { 
-      display: flex; 
-      background-color: rgba(0,0,0,0.85);
-    }
-
+    .modal.active { display: flex; background-color: rgba(0,0,0,0.85); }
     .modal-content {
-      position: relative;
-      width: 100%;
-      max-width: 900px;
-      background: #0f172a;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-      
-      opacity: 0;
-      transform: scale(0.6) translateY(20px);
+      position: relative; width: 100%; max-width: 900px; background: #0f172a;
+      border-radius: 12px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      opacity: 0; transform: scale(0.6) translateY(20px);
       transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
       will-change: transform, opacity;
     }
-
-    .modal.active .modal-content {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
-
-    .video-container {
-      position: relative;
-      padding-top: 56.25%;
-      height: 0;
-      background: #000;
-    }
+    .modal.active .modal-content { opacity: 1; transform: scale(1) translateY(0); }
+    .video-container { position: relative; padding-top: 56.25%; height: 0; background: #000; }
     .video-container iframe {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      border: 0;
-      opacity: 0;
-      transition: opacity 0.2s ease 0.15s;
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;
+      opacity: 0; transition: opacity 0.2s ease 0.15s;
     }
     .modal.active .video-container iframe { opacity: 1; }
-
-    /* Weiboフォールバック画面 */
     .weibo-player-fallback {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      color: #ffffff;
-      padding: 20px;
-      text-align: center;
-      gap: 12px;
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #1e293b, #0f172a); color: #ffffff;
+      padding: 20px; text-align: center; gap: 12px;
     }
     .weibo-play-btn {
-      background: linear-gradient(135deg, #e6162d, #b91c1c);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 700;
-      padding: 10px 24px;
-      border-radius: 25px;
+      background: linear-gradient(135deg, #e6162d, #b91c1c); color: #ffffff; text-decoration: none;
+      font-size: 0.88rem; font-weight: 700; padding: 10px 24px; border-radius: 25px;
       box-shadow: 0 4px 12px rgba(230, 22, 45, 0.4);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .weibo-play-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(230, 22, 45, 0.6);
-    }
-
-    .modal-meta {
-      padding: 14px 16px;
-      background: #0f172a;
-      color: #ffffff;
-      border-top: 1px solid #1e293b;
-    }
-    .modal-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      line-height: 1.4;
-    }
-    .modal-roles {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      color: #94a3b8;
-    }
-    .modal-client-label {
-      color: #f59e0b;
-      font-weight: 700;
-      font-size: 0.75rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      margin-right: 4px;
-    }
-    .modal-collab-label {
-      color: #a78bfa;
-      font-weight: 700;
-      font-size: 0.75rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      margin-right: 4px;
-    }
-
-    .close-btn {
-      position: absolute;
-      top: -40px; right: 0;
-      color: #fff;
-      font-size: 28px;
-      cursor: pointer;
-      opacity: 0.8;
-      transition: opacity 0.2s;
-    }
+    .weibo-play-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(230, 22, 45, 0.6); }
+    .modal-meta { padding: 14px 16px; background: #0f172a; color: #ffffff; border-top: 1px solid #1e293b; }
+    .modal-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; line-height: 1.4; }
+    .modal-roles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; color: #94a3b8; }
+    .modal-client-label { color: #f59e0b; font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 3px; margin-right: 4px; }
+    .modal-collab-label { color: #a78bfa; font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 3px; margin-right: 4px; }
+    .close-btn { position: absolute; top: -40px; right: 0; color: #fff; font-size: 28px; cursor: pointer; opacity: 0.8; transition: opacity 0.2s; }
     .close-btn:hover { opacity: 1; }
     .loading { text-align: center; color: var(--text-sub); font-size: 1.05rem; padding: 40px; grid-column: 1 / -1; }
   </style>
@@ -880,23 +673,19 @@
 <body>
 
   <div class="container" id="main-container">
-    <!-- ★ ヘッダーとフィルターボタンの固定ブロック ★ -->
     <div class="sticky-header">
-      <!-- 右上テーマ切り替えボタン -->
       <button class="theme-toggle-btn" id="theme-toggle-btn" title="テーマ切り替え">🌙</button>
 
       <header>
         <h1>ari's CREATOR PORTFOLIO</h1>
         <p>Music & Video Works</p>
 
-        <!-- ★ 実績自動カウンター ★ -->
         <div class="stats-counter" id="stats-counter">
           <div class="stat-item">Total: <span class="stat-number" id="total-count">-</span> Works</div>
           <div class="stat-item stat-client">Client Work: <span class="stat-number" id="client-count">-</span> Works</div>
           <div class="stat-item stat-collab">Collab: <span class="stat-number" id="collab-count">-</span> Works</div>
         </div>
 
-        <!-- ★ 補足：クライアント向け一言案内 ★ -->
         <a href="https://x.com/direct_messages/create/arirevive" target="_blank" rel="noopener noreferrer" class="status-notice">
           <span class="status-notice-main">
             <span class="status-dot">●</span> ご依頼・ご相談は X(旧Twitter) のDMまで ↗
@@ -905,7 +694,7 @@
         </a>
       </header>
 
-      <!-- ★ AI雰囲気検索バー ★ -->
+      <!-- ★ ハイブリッドAI雰囲気検索バー ★ -->
       <div class="ai-search-section">
         <form class="ai-search-box" id="ai-search-form">
           <span class="ai-search-icon">✨</span>
@@ -913,7 +702,7 @@
             type="text"
             id="ai-search-input"
             class="ai-search-input"
-            placeholder="雰囲気・イメージで検索（例：ダークな雰囲気、明るく元気、疾走感ロック）"
+            placeholder="雰囲気・イメージで検索（例：ダーク、明るく元気、疾走感ロック）"
             autocomplete="off"
           >
           <button type="button" id="ai-clear-btn" class="ai-clear-btn" title="検索をクリア">&times;</button>
@@ -921,10 +710,10 @@
         </form>
 
         <div class="ai-presets" id="ai-presets">
-          <button type="button" class="ai-preset-chip" data-query="ダークで重厚な雰囲気">#ダーク・重厚</button>
-          <button type="button" class="ai-preset-chip" data-query="明るく元気でポップな雰囲気">#明るく元気</button>
-          <button type="button" class="ai-preset-chip" data-query="疾走感のあるロック">#疾走感ロック</button>
-          <button type="button" class="ai-preset-chip" data-query="切なくエモーショナルな雰囲気">#エモ・切ない</button>
+          <button type="button" class="ai-preset-chip" data-query="ダーク 重厚">#ダーク・重厚</button>
+          <button type="button" class="ai-preset-chip" data-query="明るい 元気 ポップ">#明るく元気</button>
+          <button type="button" class="ai-preset-chip" data-query="疾走感 ロック">#疾走感ロック</button>
+          <button type="button" class="ai-preset-chip" data-query="切ない エモい">#エモ・切ない</button>
         </div>
 
         <div class="ai-status-bar" id="ai-status-bar">
@@ -941,19 +730,16 @@
         <button class="filter-btn" data-filter="歌唱">歌唱</button>
         <button class="filter-btn" data-filter="動画">動画</button>
 
-        <!-- ★ 並べ替えセレクトボックス ★ -->
         <select id="sort-select" class="sort-select">
           <option value="newest">新しい順</option>
           <option value="oldest">古い順</option>
-          <option value="relevance" id="relevance-option" hidden>AI関連度順</option>
+          <option value="relevance" id="relevance-option" hidden>関連度順</option>
         </select>
 
-        <!-- ★ 物販リンク（BOOTHショップ） ★ -->
         <a href="https://arirevive.booth.pm/" target="_blank" rel="noopener noreferrer" class="shop-btn">Shop ↗</a>
       </div>
     </div>
 
-    <!-- 動画一覧のグリッド -->
     <div class="grid-wrapper" id="grid-wrapper">
       <div class="grid" id="portfolio-grid">
         <div class="loading">動画を読み込み中...</div>
@@ -961,7 +747,6 @@
     </div>
   </div>
 
-  <!-- 動画再生モーダル -->
   <div class="modal" id="video-modal">
     <div class="modal-content" id="modal-content">
       <span class="close-btn" id="modal-close">&times;</span>
@@ -974,10 +759,8 @@
   </div>
 
   <script>
-    // ★ 1. ここにご自身のYouTube APIキーを入力してください ★
     const API_KEY = "AIzaSyBflox0J4t8K9ChnspNSDJi5htIIYnydoQ";
 
-    // ★ 2. プレイリストID ★
     const PLAYLIST_IDS = {
       "作詞": "PLBgx-X3Yb8yZYlQ5P4crH4KCtkkMONvfz",
       "作曲": "PLdYJ7kqXlx94",
@@ -988,7 +771,6 @@
       "コラボ": "PLe1yTjYpxYG4"
     };
 
-    // ★ 3. Weibo限定公開作品リスト（descriptionを足すとAI検索の精度が上がります） ★
     const WEIBO_WORKS = [
       {
         id: "weibo_5282239048319660",
@@ -1028,10 +810,19 @@
       }
     ];
 
+    // キャッシュ用キー
+    const INDEX_CACHE_KEY = 'ari_portfolio_ai_index_v1';
+    const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v1';
+
     let allWorksMap = new Map();
+    let aiKeywordsMap = new Map(); // id -> string[] (事前索引キーワード)
+    let queryCacheMap = new Map(); // query -> id[] (リアルタイム検索結果キャッシュ)
+    let isIndexingInBackground = false;
+
     let currentFilter = 'all';
-    let aiMatchedIds = null; // null = AI検索未適用, Array = 関連度順のID配列
+    let aiMatchedIds = null;
     let previousSortBeforeAi = 'newest';
+    let inputDebounceTimer = null;
 
     const gridWrapper = document.getElementById('grid-wrapper');
     const grid = document.getElementById('portfolio-grid');
@@ -1048,7 +839,6 @@
     const collabCountEl = document.getElementById('collab-count');
     const themeToggleBtn = document.getElementById('theme-toggle-btn');
 
-    // AI検索関連DOM
     const aiSearchForm = document.getElementById('ai-search-form');
     const aiSearchInput = document.getElementById('ai-search-input');
     const aiSearchBtn = document.getElementById('ai-search-btn');
@@ -1058,7 +848,6 @@
     const aiStatusText = document.getElementById('ai-status-text');
     const aiStatusReset = document.getElementById('ai-status-reset');
 
-    // テーマ切り替え初期化
     function initTheme() {
       const savedTheme = localStorage.getItem('portfolio-theme');
       if (savedTheme === 'dark') {
@@ -1079,22 +868,30 @@
 
     initTheme();
 
-    // 概要欄テキストを軽量化するヘルパー（URL除去＆先頭300文字抽出）
+    // クエリキャッシュ復元
+    try {
+      const savedQueries = JSON.parse(sessionStorage.getItem(QUERY_CACHE_KEY) || '{}');
+      Object.entries(savedQueries).forEach(([k, v]) => queryCacheMap.set(k, v));
+    } catch (_) {}
+
+    function saveQueryCache() {
+      try {
+        sessionStorage.setItem(QUERY_CACHE_KEY, JSON.stringify(Object.fromEntries(queryCacheMap)));
+      } catch (_) {}
+    }
+
     function cleanDescription(rawDesc) {
       if (!rawDesc) return '';
       return rawDesc
         .replace(/https?:\/\/\S+/g, '')
         .replace(/\s+/g, ' ')
         .trim()
-        .slice(0, 300);
+        .slice(0, 180);
     }
 
-    // YouTube プレイリスト取得処理
     async function fetchPlaylist(tagName, playlistId) {
       if (!playlistId || playlistId.includes("ここに")) return;
-
       let nextPageToken = '';
-      
       try {
         do {
           const url = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${playlistId}&key=${API_KEY}${nextPageToken ? `&pageToken=${nextPageToken}` : ''}`;
@@ -1133,16 +930,13 @@
               }
             });
           }
-
           nextPageToken = data.nextPageToken || '';
         } while (nextPageToken);
-
       } catch (error) {
         console.error(`Error fetching ${tagName} playlist:`, error);
       }
     }
 
-    // YouTube 公開日時＆概要欄一括取得
     async function fetchVideoDetails() {
       const youtubeWorks = Array.from(allWorksMap.values()).filter(w => w.platform === 'youtube');
       const videoIds = youtubeWorks.map(w => w.id);
@@ -1177,99 +971,202 @@
       }
     }
 
-    // 実績カウンター更新
     function updateStatsCounter() {
       const worksArray = Array.from(allWorksMap.values());
-      const totalCount = worksArray.length;
-      const clientCount = worksArray.filter(w => w.isClientWork).length;
-      const collabCount = worksArray.filter(w => w.isCollabWork).length;
-
-      totalCountEl.textContent = totalCount;
-      clientCountEl.textContent = clientCount;
-      collabCountEl.textContent = collabCount;
+      totalCountEl.textContent = worksArray.length;
+      clientCountEl.textContent = worksArray.filter(w => w.isClientWork).length;
+      collabCountEl.textContent = worksArray.filter(w => w.isCollabWork).length;
     }
 
-    // 全データ読み込み＆結合処理
+    // ★ バックグラウンドで事前索引（雰囲気キーワード辞書）を構築＆キャッシュ ★
+    async function buildBackgroundAiIndex() {
+      const allIds = Array.from(allWorksMap.keys());
+      if (allIds.length === 0) return;
+
+      // 1. localStorage からキャッシュを読み込み
+      try {
+        const cached = JSON.parse(localStorage.getItem(INDEX_CACHE_KEY) || '{}');
+        Object.entries(cached).forEach(([id, kws]) => {
+          if (Array.isArray(kws)) aiKeywordsMap.set(id, kws);
+        });
+      } catch (_) {}
+
+      // 未索引の作品だけ抽出（初回は全件、2回目以降は新着分のみ）
+      const missingWorks = Array.from(allWorksMap.values())
+        .filter(w => !aiKeywordsMap.has(w.id))
+        .map(w => ({
+          id: w.id,
+          t: w.title,
+          g: w.tags,
+          d: w.description || ''
+        }));
+
+      if (missingWorks.length === 0) return;
+
+      isIndexingInBackground = true;
+      try {
+        const response = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'index', works: missingWorks })
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data.index)) {
+            data.index.forEach(entry => {
+              if (entry.id && Array.isArray(entry.keywords)) {
+                aiKeywordsMap.set(entry.id, entry.keywords);
+              }
+            });
+            localStorage.setItem(INDEX_CACHE_KEY, JSON.stringify(Object.fromEntries(aiKeywordsMap)));
+          }
+        }
+      } catch (err) {
+        console.warn('Background AI indexing skipped:', err);
+      } finally {
+        isIndexingInBackground = false;
+      }
+    }
+
     async function fetchAllPlaylists() {
       const promises = [];
       for (const [tagName, playlistId] of Object.entries(PLAYLIST_IDS)) {
-        if (playlistId) {
-          promises.push(fetchPlaylist(tagName, playlistId));
-        }
+        if (playlistId) promises.push(fetchPlaylist(tagName, playlistId));
       }
 
       await Promise.all(promises);
       await fetchVideoDetails();
 
-      // ★ Weibo作品をリストに合流 ★
       WEIBO_WORKS.forEach(work => {
         allWorksMap.set(work.id, work);
       });
 
+      // 画面描画を最優先で即時完了させる
       updateStatsCounter();
+      renderWorks();
+
+      // 裏側でAI雰囲気索引を準備（初回のみAPI実行、次回から0ms）
+      buildBackgroundAiIndex();
+    }
+
+    // ★ 高速ローカル検索（0.01秒）：事前キーワード＋タイトル＋タグ＋概要欄でスコアリング ★
+    function searchLocalIndex(queryText) {
+      // 句読点・助詞的な繋ぎ語を軽く除去してトークン化
+      const normalized = queryText
+        .toLowerCase()
+        .replace(/[・、。,.\s ]+/g, ' ')
+        .replace(/(な雰囲気|な感じ|な曲|っぽい|系|の曲)/g, ' ')
+        .trim();
+
+      const tokens = normalized.split(' ').filter(t => t.length >= 1);
+      if (tokens.length === 0) return [];
+
+      const scored = [];
+      for (const work of allWorksMap.values()) {
+        const kws = (aiKeywordsMap.get(work.id) || []).join(' ').toLowerCase();
+        const title = work.title.toLowerCase();
+        const tags = work.tags.join(' ').toLowerCase();
+        const desc = (work.description || '').toLowerCase();
+
+        let score = 0;
+        for (const token of tokens) {
+          if (kws.includes(token)) score += 3;
+          if (title.includes(token)) score += 2;
+          if (tags.includes(token)) score += 2;
+          if (desc.includes(token)) score += 1;
+        }
+
+        if (score > 0) {
+          scored.push({ id: work.id, score, publishedAt: work.publishedAt });
+        }
+      }
+
+      scored.sort((a, b) => (b.score - a.score) || (b.publishedAt - a.publishedAt));
+      return scored.map(s => s.id);
+    }
+
+    function applyAiResultState(queryText, matchedIds, sourceLabel) {
+      aiMatchedIds = matchedIds;
+
+      if (sortSelect.value !== 'relevance') {
+        previousSortBeforeAi = sortSelect.value;
+      }
+      relevanceOption.hidden = false;
+      sortSelect.value = 'relevance';
+
+      aiPresets.style.display = 'none';
+      aiStatusBar.classList.add('visible');
+      aiStatusText.textContent = `✨「${queryText}」${sourceLabel}（${matchedIds.length}件）`;
+
       renderWorks();
     }
 
-    // ★ Gemini API を使ったAI雰囲気検索 ★
-    async function executeAiSearch(queryText) {
+    // ★ ハイブリッド検索実行（1. キャッシュ → 2. ローカル0.01秒検索 → 3. 未ヒット時のみリアルタイムGemini） ★
+    async function executeHybridSearch(queryText, forceRealtimeFallback = true) {
       const trimmed = queryText.trim();
       if (!trimmed) {
         clearAiSearch();
         return;
       }
 
+      // 1. クエリキャッシュにあれば即返却
+      if (queryCacheMap.has(trimmed)) {
+        applyAiResultState(trimmed, queryCacheMap.get(trimmed), '');
+        return;
+      }
+
+      // 2. ローカル事前索引で即時検索（0.01秒）
+      const localMatches = searchLocalIndex(trimmed);
+      if (localMatches.length > 0) {
+        applyAiResultState(trimmed, localMatches, '');
+        return;
+      }
+
+      // 入力途中のデバウンス検索なら、0件でもまだAPIは叩かず待つ
+      if (!forceRealtimeFallback) {
+        applyAiResultState(trimmed, [], '');
+        return;
+      }
+
+      // 3. ローカルでヒットしない自由文・抽象表現はリアルタイムGeminiへフォールバック
       aiSearchBtn.disabled = true;
-      aiSearchBtn.textContent = '検索中...';
+      aiSearchBtn.textContent = 'AI解析中...';
 
       try {
         const worksPayload = Array.from(allWorksMap.values()).map(w => ({
           id: w.id,
-          title: w.title,
-          tags: w.tags,
-          client: w.isClientWork,
-          collab: w.isCollabWork,
-          desc: w.description || ''
+          t: w.title,
+          g: w.tags,
+          d: w.description || ''
         }));
 
         const response = await fetch('/api/search', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            mode: 'search',
             query: trimmed,
             works: worksPayload
           })
         });
 
-        if (!response.ok) {
-          throw new Error('Search API request failed');
-        }
+        if (!response.ok) throw new Error('Search API failed');
 
         const data = await response.json();
-        aiMatchedIds = Array.isArray(data.matchedIds) ? data.matchedIds : [];
+        const matched = Array.isArray(data.matchedIds) ? data.matchedIds : [];
 
-        // 関連度順オプションを表示＆自動選択
-        if (sortSelect.value !== 'relevance') {
-          previousSortBeforeAi = sortSelect.value;
-        }
-        relevanceOption.hidden = false;
-        sortSelect.value = 'relevance';
-
-        // ステータス表示更新
-        aiPresets.style.display = 'none';
-        aiStatusBar.classList.add('visible');
-        aiStatusText.textContent = `✨「${trimmed}」の検索結果（${aiMatchedIds.length}件）`;
-
-        renderWorks();
+        queryCacheMap.set(trimmed, matched);
+        saveQueryCache();
+        applyAiResultState(trimmed, matched, '');
       } catch (err) {
         console.error(err);
-        alert('AI検索中にエラーが発生しました。時間をおいて再度お試しください。');
+        applyAiResultState(trimmed, [], '');
       } finally {
         aiSearchBtn.disabled = false;
         aiSearchBtn.textContent = 'AI検索';
       }
     }
 
-    // AI検索解除
     function clearAiSearch() {
       aiMatchedIds = null;
       aiSearchInput.value = '';
@@ -1287,15 +1184,26 @@
 
     aiSearchForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      executeAiSearch(aiSearchInput.value);
+      clearTimeout(inputDebounceTimer);
+      executeHybridSearch(aiSearchInput.value, true);
     });
 
+    // 入力中もローカル索引でリアルタイム絞り込み（職域フィルタ並みの即応性）
     aiSearchInput.addEventListener('input', () => {
-      if (aiSearchInput.value.length > 0) {
+      const val = aiSearchInput.value;
+      if (val.length > 0) {
         aiClearBtn.classList.add('visible');
       } else {
         aiClearBtn.classList.remove('visible');
+        clearTimeout(inputDebounceTimer);
+        clearAiSearch();
+        return;
       }
+
+      clearTimeout(inputDebounceTimer);
+      inputDebounceTimer = setTimeout(() => {
+        executeHybridSearch(val, false);
+      }, 120);
     });
 
     aiClearBtn.addEventListener('click', clearAiSearch);
@@ -1306,7 +1214,7 @@
         const q = chip.dataset.query;
         aiSearchInput.value = q;
         aiClearBtn.classList.add('visible');
-        executeAiSearch(q);
+        executeHybridSearch(q, true);
       });
     });
 
@@ -1319,18 +1227,15 @@
       grid.innerHTML = '';
       let worksArray = Array.from(allWorksMap.values());
       
-      // 1. AI検索フィルター適用
       if (aiMatchedIds !== null) {
         const matchedSet = new Set(aiMatchedIds);
         worksArray = worksArray.filter(w => matchedSet.has(w.id));
       }
 
-      // 2. タグフィルター処理
       let filteredWorks = currentFilter === 'all' 
         ? worksArray 
         : worksArray.filter(w => w.tags.includes(currentFilter));
 
-      // 3. ソート処理
       const sortOrder = sortSelect.value;
       if (sortOrder === 'relevance' && aiMatchedIds !== null) {
         const orderMap = new Map(aiMatchedIds.map((id, idx) => [id, idx]));
@@ -1344,7 +1249,7 @@
       }
 
       if (filteredWorks.length === 0) {
-        grid.innerHTML = '<div class="loading">該当する作品がありません。条件を変えてお試しください。</div>';
+        grid.innerHTML = '<div class="loading">該当する作品がありません。「AI検索」ボタンを押すと文脈から再検索できます。</div>';
         return;
       }
 
