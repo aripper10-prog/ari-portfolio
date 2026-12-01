@@ -567,6 +567,24 @@
       overflow: hidden;
       color: var(--text-main);
     }
+
+    /* ★ AI検索ヒット時の雰囲気キーワードバッジ ★ */
+    .card-ai-keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .ai-match-badge {
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background-color: var(--ai-bg);
+      color: var(--ai-accent);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      letter-spacing: 0.2px;
+    }
     
     .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
     .tag {
@@ -616,6 +634,7 @@
       .grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
       .card-info { padding: 8px 6px; }
       .card-title { font-size: 0.74rem; margin-bottom: 6px; line-height: 1.3; }
+      .ai-match-badge { font-size: 0.56rem; padding: 1px 5px; }
       .tag { font-size: 0.6rem; padding: 2px 5px; }
       .badge-container { top: 4px; left: 4px; gap: 2px; }
       .client-badge { font-size: 0.5rem; padding: 2px 5px; }
@@ -821,6 +840,7 @@
 
     let currentFilter = 'all';
     let aiMatchedIds = null;
+    let aiMatchedKeywordsMap = new Map();
     let previousSortBeforeAi = 'newest';
     let inputDebounceTimer = null;
 
@@ -903,7 +923,6 @@
               if (!snippet || !snippet.resourceId) return;
 
               const title = snippet.title || '';
-              // 非公開・削除済み動画のサムネイル欠落エラーを防止
               if (title === 'Private video' || title === 'Deleted video') return;
 
               const thumbs = snippet.thumbnails || {};
@@ -984,7 +1003,6 @@
       collabCountEl.textContent = worksArray.filter(w => w.isCollabWork).length;
     }
 
-    // ★ 25曲ずつ分割して並列でAIキーワード辞書を構築＆キャッシュ ★
     async function buildBackgroundAiIndex() {
       const allIds = Array.from(allWorksMap.keys());
       if (allIds.length === 0) return;
@@ -1064,6 +1082,33 @@
       buildBackgroundAiIndex();
     }
 
+    // ★ 一致キーワード抽出ヘルパー（最大4個までバッジ表示用に保持） ★
+    function extractMatchedKeywords(queryText) {
+      aiMatchedKeywordsMap.clear();
+      const normalized = queryText
+        .toLowerCase()
+        .replace(/[・、。,.\s ]+/g, ' ')
+        .replace(/(な雰囲気|な感じ|な曲|っぽい|系|の曲)/g, ' ')
+        .trim();
+
+      const tokens = normalized.split(' ').filter(t => t.length >= 1);
+      if (tokens.length === 0) return;
+
+      for (const work of allWorksMap.values()) {
+        const kws = aiKeywordsMap.get(work.id) || [];
+        const matched = kws.filter(kw => {
+          const lowerKw = kw.toLowerCase();
+          return tokens.some(token => lowerKw.includes(token) || token.includes(lowerKw));
+        });
+
+        if (matched.length > 0) {
+          aiMatchedKeywordsMap.set(work.id, [...new Set(matched)].slice(0, 4));
+        } else if (kws.length > 0) {
+          aiMatchedKeywordsMap.set(work.id, kws.slice(0, 2));
+        }
+      }
+    }
+
     function searchLocalIndex(queryText) {
       const normalized = queryText
         .toLowerCase()
@@ -1098,8 +1143,9 @@
       return scored.map(s => s.id);
     }
 
-    function applyAiResultState(displayLabel, matchedIds, sourceLabel) {
+    function applyAiResultState(displayLabel, matchedIds, sourceLabel, rawQueryForBadge = '') {
       aiMatchedIds = matchedIds;
+      extractMatchedKeywords(rawQueryForBadge || displayLabel);
 
       if (sortSelect.value !== 'relevance') {
         previousSortBeforeAi = sortSelect.value;
@@ -1123,18 +1169,18 @@
       }
 
       if (queryCacheMap.has(trimmed)) {
-        applyAiResultState(labelToShow, queryCacheMap.get(trimmed), '');
+        applyAiResultState(labelToShow, queryCacheMap.get(trimmed), '', trimmed);
         return;
       }
 
       const localMatches = searchLocalIndex(trimmed);
       if (localMatches.length > 0) {
-        applyAiResultState(labelToShow, localMatches, '');
+        applyAiResultState(labelToShow, localMatches, '', trimmed);
         return;
       }
 
       if (!forceRealtimeFallback) {
-        applyAiResultState(labelToShow, [], '');
+        applyAiResultState(labelToShow, [], '', trimmed);
         return;
       }
 
@@ -1170,7 +1216,7 @@
 
         queryCacheMap.set(trimmed, matched);
         saveQueryCache();
-        applyAiResultState(labelToShow, matched, '');
+        applyAiResultState(labelToShow, matched, '', trimmed);
       } catch (err) {
         console.error(err);
         let errLabel = '（検索エラー・時間をおいてお試しください）';
@@ -1179,7 +1225,7 @@
         } else if (err.message === 'INVALID_QUERY') {
           errLabel = '（使用できない文字が含まれています）';
         }
-        applyAiResultState(labelToShow, [], errLabel);
+        applyAiResultState(labelToShow, [], errLabel, trimmed);
       } finally {
         aiSearchBtn.disabled = false;
         aiSearchBtn.textContent = 'AI検索';
@@ -1188,6 +1234,7 @@
 
     function clearAiSearch() {
       aiMatchedIds = null;
+      aiMatchedKeywordsMap.clear();
       aiSearchInput.value = '';
       aiClearBtn.classList.remove('visible');
       aiStatusBar.classList.remove('visible');
@@ -1286,6 +1333,19 @@
 
         const weiboBadgeHtml = work.platform === 'weibo' ? '<div class="weibo-badge">Weibo</div>' : '';
 
+        // ★ AI検索ヒット時の一致キーワードバッジ生成 ★
+        let aiKeywordsHtml = '';
+        if (aiMatchedIds !== null) {
+          const matchedKws = aiMatchedKeywordsMap.get(work.id) || [];
+          if (matchedKws.length > 0) {
+            aiKeywordsHtml = `
+              <div class="card-ai-keywords">
+                ${matchedKws.map(kw => `<span class="ai-match-badge">#${kw}</span>`).join('')}
+              </div>
+            `;
+          }
+        }
+
         card.innerHTML = `
           <div class="thumbnail-wrapper">
             ${badgesHtml}
@@ -1295,6 +1355,7 @@
           </div>
           <div class="card-info">
             <div class="card-title">${work.title}</div>
+            ${aiKeywordsHtml}
             <div class="card-tags">
               ${work.tags.map(t => `<span class="tag ${getTagClass(t)}">${t}</span>`).join('')}
             </div>
