@@ -6,7 +6,7 @@
   <title>ari's CREATOR PORTFOLIO</title>
   <style>
     :root {
-      --bg-image: url('bg.png'); 
+      --bg-image: url('bg.png');
       --bg-overlay: transparent;
       --bg-container: rgba(255, 255, 255, 0.85);
       --bg-sticky: rgba(255, 255, 255, 0.95);
@@ -56,17 +56,17 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container { 
-      width: 90%;                      
-      max-width: 760px;               
+    .container {
+      width: 90%;
+      max-width: 760px;
       height: 85vh;
-      margin: 0 auto; 
+      margin: 0 auto;
       padding: 0 24px 24px 24px;
-      background-color: var(--bg-container); 
-      backdrop-filter: blur(12px);                 
-      border-radius: 16px;                         
-      border: 1px solid var(--border-color);   
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);  
+      background-color: var(--bg-container);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
       overflow-y: auto;
       position: relative;
       transition: background-color 0.3s ease, border-color 0.3s ease;
@@ -108,22 +108,22 @@
     .theme-toggle-btn:hover { transform: scale(1.08); }
     .theme-toggle-btn:active { transform: scale(0.92); }
 
-    header { 
-      text-align: center; 
+    header {
+      text-align: center;
       margin-bottom: 10px;
       padding-right: 20px;
       padding-left: 20px;
     }
-    header h1 { 
-      font-size: 1.5rem;               
+    header h1 {
+      font-size: 1.5rem;
       font-weight: 700;
-      letter-spacing: 2.5px; 
-      margin-bottom: 4px; 
+      letter-spacing: 2.5px;
+      margin-bottom: 4px;
       color: var(--text-main);
     }
-    header p { 
-      color: var(--text-sub); 
-      font-size: 0.78rem; 
+    header p {
+      color: var(--text-sub);
+      font-size: 0.78rem;
       letter-spacing: 1px;
       text-transform: uppercase;
     }
@@ -197,7 +197,7 @@
       margin-top: 1px;
     }
 
-    /* ★ AI雰囲気検索エリア ★ */
+    /* AIコンシェルジュ検索エリア */
     .ai-search-section {
       margin-top: 10px;
       display: flex;
@@ -282,7 +282,7 @@
       cursor: wait;
     }
 
-    /* ★ PC時は6タグを横1列に配置 ★ */
+    /* PC時は6タグを横1列に配置 */
     .ai-presets {
       display: flex;
       flex-wrap: nowrap;
@@ -306,16 +306,20 @@
       border-color: var(--ai-accent);
       transform: translateY(-1px);
     }
+
     .ai-status-bar {
       display: none;
       align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 8px;
       font-size: 0.72rem;
       color: var(--ai-accent);
       font-weight: 600;
       background-color: var(--ai-bg);
-      padding: 3px 12px;
+      padding: 4px 12px;
       border-radius: 14px;
+      max-width: 100%;
     }
     .ai-status-bar.visible { display: inline-flex; }
     .ai-status-reset {
@@ -336,7 +340,7 @@
       gap: 8px;
       margin-top: 10px;
     }
-    
+
     .filter-btn {
       background-color: var(--bg-card);
       color: var(--text-sub);
@@ -553,17 +557,17 @@
       border-color: transparent transparent transparent #fff;
       margin-left: 2px;
     }
-    .card:hover .play-icon { 
+    .card:hover .play-icon {
       background: var(--accent);
       transform: translate(-50%, -50%) scale(1.08);
     }
 
     .card-info { padding: 12px 10px; display: flex; flex-direction: column; flex-grow: 1; }
-    .card-title { 
+    .card-title {
       font-size: 0.82rem;
       font-weight: 600;
-      margin-bottom: 8px; 
-      line-height: 1.35; 
+      margin-bottom: 8px;
+      line-height: 1.35;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -571,24 +575,19 @@
       color: var(--text-main);
     }
 
-    /* ★ AI検索ヒット時の雰囲気キーワードバッジ ★ */
-    .card-ai-keywords {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 6px;
-    }
-    .ai-match-badge {
-      font-size: 0.62rem;
+    /* コンシェルジュ推薦理由表示 */
+    .card-ai-reason {
+      font-size: 0.66rem;
       font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 10px;
+      line-height: 1.35;
+      padding: 5px 7px;
+      margin-bottom: 8px;
+      border-radius: 6px;
       background-color: var(--ai-bg);
       color: var(--ai-accent);
-      border: 1px solid rgba(99, 102, 241, 0.25);
-      letter-spacing: 0.2px;
+      border-left: 3px solid var(--ai-accent);
     }
-    
+
     .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
     .tag {
       font-size: 0.68rem;
@@ -631,7 +630,7 @@
       .ai-search-input { font-size: 0.74rem; }
       .ai-search-btn { font-size: 0.68rem; padding: 4px 10px; }
 
-      /* ★ スマホ時は3列×2行の均等グリッドでピシッと配置 ★ */
+      /* スマホ時は3列×2行の均等グリッドでピシッと配置 */
       .ai-presets {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -652,7 +651,7 @@
       .grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
       .card-info { padding: 8px 6px; }
       .card-title { font-size: 0.74rem; margin-bottom: 6px; line-height: 1.3; }
-      .ai-match-badge { font-size: 0.56rem; padding: 1px 5px; }
+      .card-ai-reason { font-size: 0.58rem; padding: 4px 5px; margin-bottom: 6px; }
       .tag { font-size: 0.6rem; padding: 2px 5px; }
       .badge-container { top: 4px; left: 4px; gap: 2px; }
       .client-badge { font-size: 0.5rem; padding: 2px 5px; }
@@ -702,38 +701,15 @@
     .modal-roles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; color: #94a3b8; }
     .modal-client-label { color: #f59e0b; font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 3px; margin-right: 4px; }
     .modal-collab-label { color: #a78bfa; font-weight: 700; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 3px; margin-right: 4px; }
-
-    /* ★ モーダル内のAI雰囲気キーワード一覧 ★ */
-    .modal-ai-keywords {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
+    .modal-ai-reason {
       margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #1e293b;
-    }
-    .modal-ai-label {
-      font-size: 0.72rem;
-      color: #94a3b8;
-      margin-right: 2px;
-      user-select: none;
-    }
-    .modal-ai-tag {
-      font-size: 0.68rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 12px;
-      background-color: rgba(129, 140, 248, 0.16);
-      color: #a5b4fc;
-      border: 1px solid rgba(129, 140, 248, 0.3);
-      cursor: pointer;
-      transition: background-color 0.15s, color 0.15s, transform 0.15s;
-    }
-    .modal-ai-tag:hover {
-      background-color: rgba(129, 140, 248, 0.32);
-      color: #ffffff;
-      transform: translateY(-1px);
+      padding: 8px 10px;
+      border-radius: 6px;
+      background-color: rgba(129, 140, 248, 0.14);
+      border-left: 3px solid #818cf8;
+      color: #c7d2fe;
+      font-size: 0.76rem;
+      line-height: 1.4;
     }
 
     .close-btn { position: absolute; top: -40px; right: 0; color: #fff; font-size: 28px; cursor: pointer; opacity: 0.8; transition: opacity 0.2s; }
@@ -765,7 +741,7 @@
         </a>
       </header>
 
-      <!-- ★ ハイブリッドAI雰囲気検索バー ★ -->
+      <!-- AIコンシェルジュ検索バー -->
       <div class="ai-search-section">
         <form class="ai-search-box" id="ai-search-form">
           <span class="ai-search-icon">✨</span>
@@ -773,21 +749,21 @@
             type="text"
             id="ai-search-input"
             class="ai-search-input"
-            placeholder="雰囲気・イメージで検索（例：ロック、ダーク、アイドル、切ない）"
-            maxlength="50"
+            placeholder="作りたい曲のイメージで相談（例：切ない恋の作詞実績が見たい）"
+            maxlength="120"
             autocomplete="off"
           >
           <button type="button" id="ai-clear-btn" class="ai-clear-btn" title="検索をクリア">&times;</button>
-          <button type="submit" id="ai-search-btn" class="ai-search-btn">AI検索</button>
+          <button type="submit" id="ai-search-btn" class="ai-search-btn">AI相談</button>
         </form>
 
         <div class="ai-presets" id="ai-presets">
-          <button type="button" class="ai-preset-chip" data-label="ロック・疾走感" data-query="ロック バンドサウンド 疾走感 激しい ギター ラウド 熱い ストレート">#ロック・疾走感</button>
-          <button type="button" class="ai-preset-chip" data-label="ダーク・サイバー" data-query="ダーク サイバー デジタル シンセ 退廃的 シリアス 緊迫感 重厚 ナイト">#ダーク・サイバー</button>
-          <button type="button" class="ai-preset-chip" data-label="かわいい・アイドル" data-query="かわいい アイドル ポップ 明るい キュート 華やか キャッチー キラキラ">#かわいい・アイドル</button>
-          <button type="button" class="ai-preset-chip" data-label="エモ・切ない" data-query="エモい 切ない 感情的 メロディアス 叙情 青春 哀愁 涙 ミディアムバラード">#エモ・切ない</button>
-          <button type="button" class="ai-preset-chip" data-label="爽やか・青春" data-query="爽やか 青春 夏 疾走 晴れやか 前向き 応援 透明感 ストレート">#爽やか・青春</button>
-          <button type="button" class="ai-preset-chip" data-label="カオス・中毒性" data-query="カオス 中毒性 電波 クセになる 変拍子 ネットカルチャー ボカロ風 遊び心">#カオス・中毒性</button>
+          <button type="button" class="ai-preset-chip" data-label="ロック・疾走感" data-terms="ロック バンド ギター 疾走 ラウド 熱い">ロック・疾走感</button>
+          <button type="button" class="ai-preset-chip" data-label="ダーク・サイバー" data-terms="ダーク サイバー デジタル シンセ 夜 シリアス クール">ダーク・サイバー</button>
+          <button type="button" class="ai-preset-chip" data-label="かわいい・アイドル" data-terms="かわいい アイドル ポップ キュート 華やか キラキラ">かわいい・アイドル</button>
+          <button type="button" class="ai-preset-chip" data-label="エモ・切ない" data-terms="エモ 切ない 涙 バラード 恋 哀愁">エモ・切ない</button>
+          <button type="button" class="ai-preset-chip" data-label="爽やか・青春" data-terms="爽やか 青春 夏 応援 前向き 透明">爽やか・青春</button>
+          <button type="button" class="ai-preset-chip" data-label="カオス・中毒性" data-terms="カオス 中毒 電波 クセ 変拍子 コミカル 遊び心">カオス・中毒性</button>
         </div>
 
         <div class="ai-status-bar" id="ai-status-bar">
@@ -807,7 +783,7 @@
         <select id="sort-select" class="sort-select">
           <option value="newest">新しい順</option>
           <option value="oldest">古い順</option>
-          <option value="relevance" id="relevance-option" hidden>関連度順</option>
+          <option value="relevance" id="relevance-option" hidden>おすすめ順</option>
         </select>
 
         <a href="https://arirevive.booth.pm/" target="_blank" rel="noopener noreferrer" class="shop-btn">Shop ↗</a>
@@ -828,7 +804,7 @@
       <div class="modal-meta">
         <div class="modal-title" id="modal-title"></div>
         <div class="modal-roles" id="modal-roles"></div>
-        <div class="modal-ai-keywords" id="modal-ai-keywords"></div>
+        <div class="modal-ai-reason" id="modal-ai-reason" style="display: none;"></div>
       </div>
     </div>
   </div>
@@ -885,19 +861,16 @@
       }
     ];
 
-const INDEX_CACHE_KEY = 'ari_portfolio_ai_index_v5';
-const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
+    const CONCIERGE_CACHE_KEY = 'ari_portfolio_concierge_v1';
 
     let allWorksMap = new Map();
-    let aiKeywordsMap = new Map();
-    let queryCacheMap = new Map();
-    let isIndexingInBackground = false;
+    let conciergeCacheMap = new Map();
 
     let currentFilter = 'all';
-    let aiMatchedIds = null;
-    let aiMatchedKeywordsMap = new Map();
+    let aiModeActive = false;
+    let aiOrderedIds = [];
+    let aiReasonsMap = new Map();
     let previousSortBeforeAi = 'newest';
-    let inputDebounceTimer = null;
 
     const gridWrapper = document.getElementById('grid-wrapper');
     const grid = document.getElementById('portfolio-grid');
@@ -905,7 +878,7 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
     const videoContainer = document.getElementById('video-container');
     const modalTitle = document.getElementById('modal-title');
     const modalRoles = document.getElementById('modal-roles');
-    const modalAiKeywords = document.getElementById('modal-ai-keywords');
+    const modalAiReason = document.getElementById('modal-ai-reason');
     const closeBtn = document.getElementById('modal-close');
     const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
     const sortSelect = document.getElementById('sort-select');
@@ -945,13 +918,13 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
     initTheme();
 
     try {
-      const savedQueries = JSON.parse(sessionStorage.getItem(QUERY_CACHE_KEY) || '{}');
-      Object.entries(savedQueries).forEach(([k, v]) => queryCacheMap.set(k, v));
+      const savedConcierge = JSON.parse(sessionStorage.getItem(CONCIERGE_CACHE_KEY) || '{}');
+      Object.entries(savedConcierge).forEach(([k, v]) => conciergeCacheMap.set(k, v));
     } catch (_) {}
 
-    function saveQueryCache() {
+    function saveConciergeCache() {
       try {
-        sessionStorage.setItem(QUERY_CACHE_KEY, JSON.stringify(Object.fromEntries(queryCacheMap)));
+        sessionStorage.setItem(CONCIERGE_CACHE_KEY, JSON.stringify(Object.fromEntries(conciergeCacheMap)));
       } catch (_) {}
     }
 
@@ -1059,66 +1032,6 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
       collabCountEl.textContent = worksArray.filter(w => w.isCollabWork).length;
     }
 
-    async function buildBackgroundAiIndex() {
-      const allIds = Array.from(allWorksMap.keys());
-      if (allIds.length === 0) return;
-
-      try {
-        const cached = JSON.parse(localStorage.getItem(INDEX_CACHE_KEY) || '{}');
-        Object.entries(cached).forEach(([id, kws]) => {
-          if (Array.isArray(kws)) aiKeywordsMap.set(id, kws);
-        });
-      } catch (_) {}
-
-      const missingWorks = Array.from(allWorksMap.values())
-        .filter(w => !aiKeywordsMap.has(w.id))
-        .map(w => ({
-          id: w.id,
-          t: w.title,
-          g: w.tags,
-          d: w.description || ''
-        }));
-
-      if (missingWorks.length === 0) return;
-
-      isIndexingInBackground = true;
-      const CHUNK_SIZE = 25;
-      const chunks = [];
-      for (let i = 0; i < missingWorks.length; i += CHUNK_SIZE) {
-        chunks.push(missingWorks.slice(i, i + CHUNK_SIZE));
-      }
-
-      try {
-        await Promise.all(
-          chunks.map(async (chunk) => {
-            const response = await fetch('/api/search', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ mode: 'index', works: chunk })
-            });
-            if (response.ok) {
-              const data = await response.json();
-              if (Array.isArray(data.index)) {
-                data.index.forEach(entry => {
-                  if (entry.id && Array.isArray(entry.keywords)) {
-                    aiKeywordsMap.set(entry.id, entry.keywords);
-                  }
-                });
-                localStorage.setItem(INDEX_CACHE_KEY, JSON.stringify(Object.fromEntries(aiKeywordsMap)));
-              }
-            } else {
-              const errBody = await response.text();
-              console.warn('AI index chunk failed:', response.status, errBody);
-            }
-          })
-        );
-      } catch (err) {
-        console.warn('Background AI indexing skipped:', err);
-      } finally {
-        isIndexingInBackground = false;
-      }
-    }
-
     async function fetchAllPlaylists() {
       const promises = [];
       for (const [tagName, playlistId] of Object.entries(PLAYLIST_IDS)) {
@@ -1134,73 +1047,43 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
 
       updateStatsCounter();
       renderWorks();
-
-      buildBackgroundAiIndex();
     }
 
-    function extractMatchedKeywords(queryText) {
-      aiMatchedKeywordsMap.clear();
-      const normalized = queryText
+    /* プリセット用：タイトル・担当・概要欄の事実ベース絞り込み */
+    function filterByPresetTerms(termsText, label) {
+      const terms = termsText
         .toLowerCase()
-        .replace(/[・、。,.\s ]+/g, ' ')
-        .replace(/(な雰囲気|な感じ|な曲|っぽい|系|の曲)/g, ' ')
-        .trim();
+        .split(/\s+/)
+        .map(t => t.trim())
+        .filter(Boolean);
 
-      const tokens = normalized.split(' ').filter(t => t.length >= 1);
-      if (tokens.length === 0) return;
-
+      const matched = [];
       for (const work of allWorksMap.values()) {
-        const kws = aiKeywordsMap.get(work.id) || [];
-        const matched = kws.filter(kw => {
-          const lowerKw = kw.toLowerCase();
-          return tokens.some(token => lowerKw.includes(token) || token.includes(lowerKw));
-        });
+        const haystack = [
+          work.title,
+          work.description || '',
+          work.tags.join(' '),
+          work.isClientWork ? '依頼実績 client' : '',
+          work.isCollabWork ? 'コラボ collab' : ''
+        ].join(' ').toLowerCase();
 
-        if (matched.length > 0) {
-          aiMatchedKeywordsMap.set(work.id, [...new Set(matched)].slice(0, 4));
-        } else if (kws.length > 0) {
-          aiMatchedKeywordsMap.set(work.id, kws.slice(0, 2));
-        }
-      }
-    }
-
-    function searchLocalIndex(queryText) {
-      const normalized = queryText
-        .toLowerCase()
-        .replace(/[・、。,.\s ]+/g, ' ')
-        .replace(/(な雰囲気|な感じ|な曲|っぽい|系|の曲)/g, ' ')
-        .trim();
-
-      const tokens = normalized.split(' ').filter(t => t.length >= 1);
-      if (tokens.length === 0) return [];
-
-      const scored = [];
-      for (const work of allWorksMap.values()) {
-        const kws = (aiKeywordsMap.get(work.id) || []).join(' ').toLowerCase();
-        const title = work.title.toLowerCase();
-        const tags = work.tags.join(' ').toLowerCase();
-        const desc = (work.description || '').toLowerCase();
-
-        let score = 0;
-        for (const token of tokens) {
-          if (kws.includes(token)) score += 3;
-          if (title.includes(token)) score += 2;
-          if (tags.includes(token)) score += 2;
-          if (desc.includes(token)) score += 1;
-        }
-
-        if (score > 0) {
-          scored.push({ id: work.id, score, publishedAt: work.publishedAt });
+        const hits = terms.filter(term => haystack.includes(term));
+        if (hits.length > 0) {
+          matched.push({
+            id: work.id,
+            hitsCount: hits.length,
+            publishedAt: work.publishedAt,
+            reason: `「${hits.slice(0, 2).join('・')}」に関連する表記あり`
+          });
         }
       }
 
-      scored.sort((a, b) => (b.score - a.score) || (b.publishedAt - a.publishedAt));
-      return scored.map(s => s.id);
-    }
+      matched.sort((a, b) => (b.hitsCount - a.hitsCount) || (b.publishedAt - a.publishedAt));
 
-    function applyAiResultState(displayLabel, matchedIds, sourceLabel, rawQueryForBadge = '') {
-      aiMatchedIds = matchedIds;
-      extractMatchedKeywords(rawQueryForBadge || displayLabel);
+      aiModeActive = true;
+      aiOrderedIds = matched.map(m => m.id);
+      aiReasonsMap.clear();
+      matched.forEach(m => aiReasonsMap.set(m.id, m.reason));
 
       if (sortSelect.value !== 'relevance') {
         previousSortBeforeAi = sortSelect.value;
@@ -1210,51 +1093,62 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
 
       aiPresets.style.display = 'none';
       aiStatusBar.classList.add('visible');
-      aiStatusText.textContent = `✨「${displayLabel}」${sourceLabel}（${matchedIds.length}件）`;
+      aiStatusText.textContent = `✨「${label}」に一致する候補 ${matched.length}件`;
 
       renderWorks();
     }
 
-    async function executeHybridSearch(queryText, forceRealtimeFallback = true, displayLabel = null) {
+    function applyConciergeResult(label, payload) {
+      const recs = Array.isArray(payload.recommendations) ? payload.recommendations : [];
+      aiModeActive = true;
+      aiOrderedIds = recs.map(r => r.id);
+      aiReasonsMap.clear();
+      recs.forEach(r => aiReasonsMap.set(r.id, r.reason));
+
+      if (sortSelect.value !== 'relevance') {
+        previousSortBeforeAi = sortSelect.value;
+      }
+      relevanceOption.hidden = false;
+      sortSelect.value = 'relevance';
+
+      aiPresets.style.display = 'none';
+      aiStatusBar.classList.add('visible');
+      const summaryPart = payload.summary ? ` — ${payload.summary}` : '';
+      aiStatusText.textContent = `✨「${label}」${summaryPart}（${recs.length}件）`;
+
+      renderWorks();
+    }
+
+    async function executeConciergeSearch(queryText) {
       const trimmed = queryText.trim();
-      const labelToShow = (displayLabel || trimmed).trim();
       if (!trimmed) {
         clearAiSearch();
         return;
       }
 
-      if (queryCacheMap.has(trimmed)) {
-        applyAiResultState(labelToShow, queryCacheMap.get(trimmed), '', trimmed);
-        return;
-      }
-
-      const localMatches = searchLocalIndex(trimmed);
-      if (localMatches.length > 0) {
-        applyAiResultState(labelToShow, localMatches, '', trimmed);
-        return;
-      }
-
-      if (!forceRealtimeFallback) {
-        applyAiResultState(labelToShow, [], '', trimmed);
+      if (conciergeCacheMap.has(trimmed)) {
+        applyConciergeResult(trimmed, conciergeCacheMap.get(trimmed));
         return;
       }
 
       aiSearchBtn.disabled = true;
-      aiSearchBtn.textContent = 'AI解析中...';
+      aiSearchBtn.textContent = 'AI選定中...';
 
       try {
         const worksPayload = Array.from(allWorksMap.values()).map(w => ({
           id: w.id,
           t: w.title,
           g: w.tags,
-          d: w.description || ''
+          d: w.description || '',
+          c: Boolean(w.isClientWork),
+          cb: Boolean(w.isCollabWork)
         }));
 
         const response = await fetch('/api/search', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            mode: 'search',
+            mode: 'concierge',
             query: trimmed,
             works: worksPayload
           })
@@ -1267,29 +1161,33 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
         }
 
         const data = await response.json();
-        const matched = Array.isArray(data.matchedIds) ? data.matchedIds : [];
+        const resultPayload = {
+          summary: data.summary || '',
+          recommendations: Array.isArray(data.recommendations) ? data.recommendations : []
+        };
 
-        queryCacheMap.set(trimmed, matched);
-        saveQueryCache();
-        applyAiResultState(labelToShow, matched, '', trimmed);
+        conciergeCacheMap.set(trimmed, resultPayload);
+        saveConciergeCache();
+        applyConciergeResult(trimmed, resultPayload);
       } catch (err) {
         console.error(err);
-        let errLabel = '（検索エラー・時間をおいてお試しください）';
+        let errSummary = '検索エラーが発生しました。時間をおいてお試しください';
         if (err.message === 'RATE_LIMIT') {
-          errLabel = '（検索回数の上限に達しました・1分ほどお待ちください）';
+          errSummary = 'リクエスト上限に達しました。1分ほどお待ちください';
         } else if (err.message === 'INVALID_QUERY') {
-          errLabel = '（使用できない文字が含まれています）';
+          errSummary = '入力内容を確認してください';
         }
-        applyAiResultState(labelToShow, [], errLabel, trimmed);
+        applyConciergeResult(trimmed, { summary: errSummary, recommendations: [] });
       } finally {
         aiSearchBtn.disabled = false;
-        aiSearchBtn.textContent = 'AI検索';
+        aiSearchBtn.textContent = 'AI相談';
       }
     }
 
     function clearAiSearch() {
-      aiMatchedIds = null;
-      aiMatchedKeywordsMap.clear();
+      aiModeActive = false;
+      aiOrderedIds = [];
+      aiReasonsMap.clear();
       aiSearchInput.value = '';
       aiClearBtn.classList.remove('visible');
       aiStatusBar.classList.remove('visible');
@@ -1305,8 +1203,7 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
 
     aiSearchForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      clearTimeout(inputDebounceTimer);
-      executeHybridSearch(aiSearchInput.value, true);
+      executeConciergeSearch(aiSearchInput.value);
     });
 
     aiSearchInput.addEventListener('input', () => {
@@ -1315,15 +1212,8 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
         aiClearBtn.classList.add('visible');
       } else {
         aiClearBtn.classList.remove('visible');
-        clearTimeout(inputDebounceTimer);
         clearAiSearch();
-        return;
       }
-
-      clearTimeout(inputDebounceTimer);
-      inputDebounceTimer = setTimeout(() => {
-        executeHybridSearch(val, false);
-      }, 120);
     });
 
     aiClearBtn.addEventListener('click', clearAiSearch);
@@ -1331,11 +1221,11 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
 
     document.querySelectorAll('.ai-preset-chip').forEach(chip => {
       chip.addEventListener('click', () => {
-        const expandedQuery = chip.dataset.query;
-        const shortLabel = chip.dataset.label || expandedQuery;
-        aiSearchInput.value = shortLabel;
+        const label = chip.dataset.label || chip.textContent.trim();
+        const terms = chip.dataset.terms || label;
+        aiSearchInput.value = label;
         aiClearBtn.classList.add('visible');
-        executeHybridSearch(expandedQuery, true, shortLabel);
+        filterByPresetTerms(terms, label);
       });
     });
 
@@ -1347,30 +1237,33 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
     function renderWorks() {
       grid.innerHTML = '';
       let worksArray = Array.from(allWorksMap.values());
-      
-      if (aiMatchedIds !== null) {
-        const matchedSet = new Set(aiMatchedIds);
-        worksArray = worksArray.filter(w => matchedSet.has(w.id));
+
+      if (aiModeActive) {
+        const orderedSet = new Set(aiOrderedIds);
+        worksArray = worksArray.filter(w => orderedSet.has(w.id));
       }
 
-      let filteredWorks = currentFilter === 'all' 
-        ? worksArray 
+      let filteredWorks = currentFilter === 'all'
+        ? worksArray
         : worksArray.filter(w => w.tags.includes(currentFilter));
 
       const sortOrder = sortSelect.value;
-      if (sortOrder === 'relevance' && aiMatchedIds !== null) {
-        const orderMap = new Map(aiMatchedIds.map((id, idx) => [id, idx]));
+      if (sortOrder === 'relevance' && aiModeActive) {
+        const orderMap = new Map(aiOrderedIds.map((id, idx) => [id, idx]));
         filteredWorks.sort((a, b) => (orderMap.get(a.id) ?? 9999) - (orderMap.get(b.id) ?? 9999));
       } else {
         filteredWorks.sort((a, b) => {
-          return sortOrder === 'newest' 
-            ? b.publishedAt - a.publishedAt 
+          return sortOrder === 'newest'
+            ? b.publishedAt - a.publishedAt
             : a.publishedAt - b.publishedAt;
         });
       }
 
       if (filteredWorks.length === 0) {
-        grid.innerHTML = '<div class="loading">該当する作品がありません。「AI検索」ボタンを押すと文脈から再検索できます。</div>';
+        const emptyMsg = aiModeActive
+          ? '条件に合う候補が見つかりませんでした。「解除」を押すか、別のイメージで相談してみてください。'
+          : '該当する作品がありません。';
+        grid.innerHTML = `<div class="loading">${emptyMsg}</div>`;
         return;
       }
 
@@ -1388,15 +1281,11 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
 
         const weiboBadgeHtml = work.platform === 'weibo' ? '<div class="weibo-badge">Weibo</div>' : '';
 
-        let aiKeywordsHtml = '';
-        if (aiMatchedIds !== null) {
-          const matchedKws = aiMatchedKeywordsMap.get(work.id) || [];
-          if (matchedKws.length > 0) {
-            aiKeywordsHtml = `
-              <div class="card-ai-keywords">
-                ${matchedKws.map(kw => `<span class="ai-match-badge">#${kw}</span>`).join('')}
-              </div>
-            `;
+        let reasonHtml = '';
+        if (aiModeActive) {
+          const reasonText = aiReasonsMap.get(work.id);
+          if (reasonText) {
+            reasonHtml = `<div class="card-ai-reason">💡 ${reasonText}</div>`;
           }
         }
 
@@ -1409,7 +1298,7 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
           </div>
           <div class="card-info">
             <div class="card-title">${work.title}</div>
-            ${aiKeywordsHtml}
+            ${reasonHtml}
             <div class="card-tags">
               ${work.tags.map(t => `<span class="tag ${getTagClass(t)}">${t}</span>`).join('')}
             </div>
@@ -1426,7 +1315,7 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
 
     function openModal(work) {
       modalTitle.textContent = work.title;
-      
+
       let rolesHtml = '';
       if (work.isClientWork) {
         rolesHtml += `<span class="modal-client-label">⭐ Client Work (ご依頼実績)</span> `;
@@ -1437,25 +1326,13 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
       rolesHtml += `担当: ${work.tags.map(t => `<span class="tag ${getTagClass(t)}">${t}</span>`).join('')}`;
       modalRoles.innerHTML = rolesHtml;
 
-      const keywords = aiKeywordsMap.get(work.id) || [];
-      if (keywords.length > 0) {
-        modalAiKeywords.style.display = 'flex';
-        modalAiKeywords.innerHTML = `
-          <span class="modal-ai-label">✨ 雰囲気:</span>
-          ${keywords.map(kw => `<button type="button" class="modal-ai-tag" data-kw="${kw}">#${kw}</button>`).join('')}
-        `;
-        modalAiKeywords.querySelectorAll('.modal-ai-tag').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const kw = btn.dataset.kw;
-            closeModal();
-            aiSearchInput.value = kw;
-            aiClearBtn.classList.add('visible');
-            executeHybridSearch(kw, true, kw);
-          });
-        });
+      const reasonText = aiModeActive ? aiReasonsMap.get(work.id) : '';
+      if (reasonText) {
+        modalAiReason.style.display = 'block';
+        modalAiReason.textContent = `💡 おすすめ理由：${reasonText}`;
       } else {
-        modalAiKeywords.style.display = 'none';
-        modalAiKeywords.innerHTML = '';
+        modalAiReason.style.display = 'none';
+        modalAiReason.textContent = '';
       }
 
       if (work.platform === 'weibo') {
@@ -1522,7 +1399,7 @@ const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v5';
         const currentIndex = filterBtns.findIndex(b => b.dataset.filter === currentFilter);
         const newIndex = filterBtns.findIndex(b => b.dataset.filter === newFilter);
         const direction = newIndex > currentIndex ? 'left' : 'right';
-        
+
         setFilterWithAnimation(newFilter, direction);
       });
     });
