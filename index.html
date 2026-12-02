@@ -730,6 +730,10 @@
       font-size: 0.76rem;
       line-height: 1.4;
     }
+    .modal-ai-reason.is-loading {
+      color: #a5b4fc;
+      opacity: 0.85;
+    }
 
     .close-btn { position: absolute; top: -40px; right: 0; color: #fff; font-size: 28px; cursor: pointer; opacity: 0.8; transition: opacity 0.2s; }
     .close-btn:hover { opacity: 1; }
@@ -889,15 +893,18 @@
     ];
 
     const CONCIERGE_CACHE_KEY = 'ari_portfolio_concierge_v2';
+    const VIDEO_ANALYSIS_CACHE_KEY = 'ari_portfolio_video_analysis_v1';
 
     let allWorksMap = new Map();
     let conciergeCacheMap = new Map();
+    let videoAnalysisCacheMap = new Map();
 
     let currentFilter = 'all';
     let aiModeActive = false;
     let aiOrderedIds = [];
     let aiReasonsMap = new Map();
     let previousSortBeforeAi = 'newest';
+    let modalRequestSeq = 0;
 
     const gridWrapper = document.getElementById('grid-wrapper');
     const grid = document.getElementById('portfolio-grid');
@@ -950,9 +957,20 @@
       Object.entries(savedConcierge).forEach(([k, v]) => conciergeCacheMap.set(k, v));
     } catch (_) {}
 
+    try {
+      const savedAnalysis = JSON.parse(sessionStorage.getItem(VIDEO_ANALYSIS_CACHE_KEY) || '{}');
+      Object.entries(savedAnalysis).forEach(([k, v]) => videoAnalysisCacheMap.set(k, v));
+    } catch (_) {}
+
     function saveConciergeCache() {
       try {
         sessionStorage.setItem(CONCIERGE_CACHE_KEY, JSON.stringify(Object.fromEntries(conciergeCacheMap)));
+      } catch (_) {}
+    }
+
+    function saveVideoAnalysisCache() {
+      try {
+        sessionStorage.setItem(VIDEO_ANALYSIS_CACHE_KEY, JSON.stringify(Object.fromEntries(videoAnalysisCacheMap)));
       } catch (_) {}
     }
 
@@ -1378,7 +1396,94 @@
       });
     }
 
+    function getFallbackModalNote(work) {
+      const cardReason = aiModeActive ? aiReasonsMap.get(work.id) : '';
+      if (cardReason) return `💡 ${cardReason}`;
+      if (work.description) return `📝 ${work.description}`;
+      return '';
+    }
+
+    async function fetchAndRenderVideoAnalysis(work, seq) {
+      const role = aiRoleSelect.value || '';
+      const query = aiModeActive ? aiSearchInput.value.trim() : '';
+      const cacheKey = `${work.id}::${role}::${query}`;
+      const fallbackNote = getFallbackModalNote(work);
+
+      if (work.platform !== 'youtube') {
+        if (seq !== modalRequestSeq) return;
+        if (fallbackNote) {
+          modalAiReason.classList.remove('is-loading');
+          modalAiReason.style.display = 'block';
+          modalAiReason.textContent = fallbackNote;
+        }
+        return;
+      }
+
+      if (videoAnalysisCacheMap.has(cacheKey)) {
+        if (seq !== modalRequestSeq) return;
+        modalAiReason.classList.remove('is-loading');
+        modalAiReason.style.display = 'block';
+        modalAiReason.textContent = `✨ 動画解説：${videoAnalysisCacheMap.get(cacheKey)}`;
+        return;
+      }
+
+      modalAiReason.classList.add('is-loading');
+      modalAiReason.style.display = 'block';
+      modalAiReason.textContent = '✨ 動画を聴いて・見て解説を作成中...';
+
+      try {
+        const response = await fetch('/api/analyze-video', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            videoId: work.id,
+            query,
+            targetRole: role,
+            work: {
+              title: work.title,
+              tags: work.tags,
+              description: work.description || '',
+              isClientWork: Boolean(work.isClientWork),
+              isCollabWork: Boolean(work.isCollabWork)
+            }
+          })
+        });
+
+        if (seq !== modalRequestSeq) return;
+
+        if (!response.ok) {
+          throw new Error(`ANALYSIS_HTTP_${response.status}`);
+        }
+
+        const data = await response.json();
+        const analysisText = typeof data.analysis === 'string' ? data.analysis.trim() : '';
+        if (!analysisText) {
+          throw new Error('EMPTY_ANALYSIS');
+        }
+
+        videoAnalysisCacheMap.set(cacheKey, analysisText);
+        saveVideoAnalysisCache();
+
+        modalAiReason.classList.remove('is-loading');
+        modalAiReason.style.display = 'block';
+        modalAiReason.textContent = `✨ 動画解説：${analysisText}`;
+      } catch (_) {
+        if (seq !== modalRequestSeq) return;
+        modalAiReason.classList.remove('is-loading');
+        if (fallbackNote) {
+          modalAiReason.style.display = 'block';
+          modalAiReason.textContent = fallbackNote;
+        } else {
+          modalAiReason.style.display = 'none';
+          modalAiReason.textContent = '';
+        }
+      }
+    }
+
     function openModal(work) {
+      modalRequestSeq += 1;
+      const currentSeq = modalRequestSeq;
+
       modalTitle.textContent = work.title;
 
       let rolesHtml = '';
@@ -1391,10 +1496,11 @@
       rolesHtml += `担当: ${work.tags.map(t => `<span class="tag ${getTagClass(t)}">${t}</span>`).join('')}`;
       modalRoles.innerHTML = rolesHtml;
 
-      const reasonText = aiModeActive ? aiReasonsMap.get(work.id) : '';
-      if (reasonText) {
+      const fallbackNote = getFallbackModalNote(work);
+      if (fallbackNote) {
+        modalAiReason.classList.remove('is-loading');
         modalAiReason.style.display = 'block';
-        modalAiReason.textContent = `💡 おすすめ理由：${reasonText}`;
+        modalAiReason.textContent = fallbackNote;
       } else {
         modalAiReason.style.display = 'none';
         modalAiReason.textContent = '';
@@ -1418,13 +1524,19 @@
       requestAnimationFrame(() => {
         modal.classList.add('active');
       });
+
+      fetchAndRenderVideoAnalysis(work, currentSeq);
     }
 
     function closeModal() {
+      modalRequestSeq += 1;
       modal.classList.remove('active');
       setTimeout(() => {
         modal.style.display = 'none';
         videoContainer.innerHTML = '';
+        modalAiReason.style.display = 'none';
+        modalAiReason.textContent = '';
+        modalAiReason.classList.remove('is-loading');
       }, 250);
     }
 
