@@ -282,21 +282,24 @@
       cursor: wait;
     }
 
+    /* ★ PC時は6タグを横1列に配置 ★ */
     .ai-presets {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: center;
       gap: 5px;
+      width: 100%;
     }
     .ai-preset-chip {
       background-color: var(--ai-bg);
       color: var(--ai-accent);
       border: 1px solid transparent;
       border-radius: 12px;
-      padding: 2px 9px;
-      font-size: 0.67rem;
+      padding: 3px 8px;
+      font-size: 0.65rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
       transition: border-color 0.15s, transform 0.15s;
     }
     .ai-preset-chip:hover {
@@ -627,7 +630,22 @@
       .status-sub { font-size: 0.6rem; }
       .ai-search-input { font-size: 0.74rem; }
       .ai-search-btn { font-size: 0.68rem; padding: 4px 10px; }
-      .ai-preset-chip { font-size: 0.62rem; padding: 2px 7px; }
+
+      /* ★ スマホ時は3列×2行の均等グリッドでピシッと配置 ★ */
+      .ai-presets {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+        max-width: 560px;
+      }
+      .ai-preset-chip {
+        font-size: 0.58rem;
+        padding: 4px 4px;
+        text-align: center;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
       .filter-btn { padding: 5px 10px; font-size: 0.72rem; }
       .sort-select { padding: 4px 8px; font-size: 0.72rem; }
       .shop-btn { padding: 4px 10px; font-size: 0.72rem; }
@@ -764,10 +782,12 @@
         </form>
 
         <div class="ai-presets" id="ai-presets">
-          <button type="button" class="ai-preset-chip" data-label="ロック・疾走感" data-query="ロック バンド ギター 激しい ラウド 疾走 熱い">#ロック・疾走感</button>
-          <button type="button" class="ai-preset-chip" data-label="ダーク・サイバー" data-query="ダーク クール サイバー テクノ デジタル 闇 影 激しい 重厚">#ダーク・サイバー</button>
-          <button type="button" class="ai-preset-chip" data-label="かわいい・アイドル" data-query="アイドル ポップ かわいい キュート 明るい 元気 爽やか キラキラ">#かわいい・アイドル</button>
-          <button type="button" class="ai-preset-chip" data-label="エモ・切ない" data-query="エモ 切ない 青春 恋 夜 涙 バラード ドラマチック">#エモ・切ない</button>
+          <button type="button" class="ai-preset-chip" data-label="ロック・疾走感" data-query="ロック バンドサウンド 疾走感 激しい ギター ラウド 熱い ストレート">#ロック・疾走感</button>
+          <button type="button" class="ai-preset-chip" data-label="ダーク・サイバー" data-query="ダーク サイバー デジタル シンセ 退廃的 シリアス 緊迫感 重厚 ナイト">#ダーク・サイバー</button>
+          <button type="button" class="ai-preset-chip" data-label="かわいい・アイドル" data-query="かわいい アイドル ポップ 明るい キュート 華やか キャッチー キラキラ">#かわいい・アイドル</button>
+          <button type="button" class="ai-preset-chip" data-label="エモ・切ない" data-query="エモい 切ない 感情的 メロディアス 叙情 青春 哀愁 涙 ミディアムバラード">#エモ・切ない</button>
+          <button type="button" class="ai-preset-chip" data-label="爽やか・青春" data-query="爽やか 青春 夏 疾走 晴れやか 前向き 応援 透明感 ストレート">#爽やか・青春</button>
+          <button type="button" class="ai-preset-chip" data-label="カオス・中毒性" data-query="カオス 中毒性 電波 クセになる 変拍子 ネットカルチャー ボカロ風 遊び心">#カオス・中毒性</button>
         </div>
 
         <div class="ai-status-bar" id="ai-status-bar">
@@ -865,8 +885,8 @@
       }
     ];
 
-    const INDEX_CACHE_KEY = 'ari_portfolio_ai_index_v3';
-    const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v3';
+    const INDEX_CACHE_KEY = 'ari_portfolio_ai_index_v4';
+    const QUERY_CACHE_KEY = 'ari_portfolio_ai_queries_v4';
 
     let allWorksMap = new Map();
     let aiKeywordsMap = new Map();
@@ -1273,7 +1293,7 @@
       aiSearchInput.value = '';
       aiClearBtn.classList.remove('visible');
       aiStatusBar.classList.remove('visible');
-      aiPresets.style.display = 'flex';
+      aiPresets.style.display = '';
 
       relevanceOption.hidden = true;
       if (sortSelect.value === 'relevance') {
@@ -1417,7 +1437,6 @@
       rolesHtml += `担当: ${work.tags.map(t => `<span class="tag ${getTagClass(t)}">${t}</span>`).join('')}`;
       modalRoles.innerHTML = rolesHtml;
 
-      // ★ モーダル内のAI雰囲気キーワード一覧＆タグクリック検索 ★
       const keywords = aiKeywordsMap.get(work.id) || [];
       if (keywords.length > 0) {
         modalAiKeywords.style.display = 'flex';
