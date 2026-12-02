@@ -209,11 +209,11 @@
       display: flex;
       align-items: center;
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       background-color: var(--bg-card);
       border: 1px solid var(--theme-btn-border);
       border-radius: 22px;
-      padding: 3px 6px 3px 12px;
+      padding: 3px 6px 3px 10px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
     }
@@ -223,8 +223,25 @@
     }
     .ai-search-icon {
       font-size: 0.85rem;
-      margin-right: 6px;
+      margin-right: 4px;
       user-select: none;
+    }
+    .ai-role-select {
+      border: 1px solid var(--theme-btn-border);
+      background-color: var(--bg-badge-stat);
+      color: var(--text-main);
+      font-size: 0.68rem;
+      font-weight: 600;
+      border-radius: 14px;
+      padding: 3px 8px;
+      margin-right: 6px;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.2s;
+    }
+    .ai-role-select:focus,
+    .ai-role-select:hover {
+      border-color: var(--ai-accent);
     }
     .ai-search-input {
       flex: 1;
@@ -627,7 +644,9 @@
       .stat-number { font-size: 0.72rem; }
       .status-notice { font-size: 0.65rem; padding: 5px 10px; border-color: var(--border-color); }
       .status-sub { font-size: 0.6rem; }
-      .ai-search-input { font-size: 0.74rem; }
+      .ai-search-box { flex-wrap: wrap; border-radius: 14px; padding: 6px 8px; gap: 4px; }
+      .ai-role-select { font-size: 0.64rem; padding: 2px 6px; margin-right: 2px; }
+      .ai-search-input { font-size: 0.74rem; min-width: 140px; }
       .ai-search-btn { font-size: 0.68rem; padding: 4px 10px; }
 
       /* スマホ時は3列×2行の均等グリッドでピシッと配置 */
@@ -745,11 +764,19 @@
       <div class="ai-search-section">
         <form class="ai-search-box" id="ai-search-form">
           <span class="ai-search-icon">✨</span>
+          <select id="ai-role-select" class="ai-role-select" aria-label="希望職種">
+            <option value="">職種：すべて</option>
+            <option value="作詞">作詞</option>
+            <option value="作曲">作曲</option>
+            <option value="MIX">MIX</option>
+            <option value="歌唱">歌唱</option>
+            <option value="動画">動画</option>
+          </select>
           <input
             type="text"
             id="ai-search-input"
             class="ai-search-input"
-            placeholder="作りたい曲のイメージで相談（例：切ない恋の作詞実績が見たい）"
+            placeholder="作りたい曲のイメージで相談（例：切ない恋の実績が見たい）"
             maxlength="120"
             autocomplete="off"
           >
@@ -861,7 +888,7 @@
       }
     ];
 
-    const CONCIERGE_CACHE_KEY = 'ari_portfolio_concierge_v1';
+    const CONCIERGE_CACHE_KEY = 'ari_portfolio_concierge_v2';
 
     let allWorksMap = new Map();
     let conciergeCacheMap = new Map();
@@ -889,6 +916,7 @@
     const themeToggleBtn = document.getElementById('theme-toggle-btn');
 
     const aiSearchForm = document.getElementById('ai-search-form');
+    const aiRoleSelect = document.getElementById('ai-role-select');
     const aiSearchInput = document.getElementById('ai-search-input');
     const aiSearchBtn = document.getElementById('ai-search-btn');
     const aiClearBtn = document.getElementById('ai-clear-btn');
@@ -1049,8 +1077,20 @@
       renderWorks();
     }
 
-    /* プリセット用：タイトル・担当・概要欄の事実ベース絞り込み */
-    function filterByPresetTerms(termsText, label) {
+    function syncRoleFilterButton(selectedRole) {
+      const nextFilter = selectedRole || 'all';
+      if (currentFilter === nextFilter) return;
+      currentFilter = nextFilter;
+      filterBtns.forEach(b => {
+        if (b.dataset.filter === nextFilter) {
+          b.classList.add('active');
+        } else {
+          b.classList.remove('active');
+        }
+      });
+    }
+
+    function filterByPresetTerms(termsText, label, selectedRole) {
       const terms = termsText
         .toLowerCase()
         .split(/\s+/)
@@ -1059,6 +1099,10 @@
 
       const matched = [];
       for (const work of allWorksMap.values()) {
+        if (selectedRole && !work.tags.includes(selectedRole)) {
+          continue;
+        }
+
         const haystack = [
           work.title,
           work.description || '',
@@ -1091,14 +1135,15 @@
       relevanceOption.hidden = false;
       sortSelect.value = 'relevance';
 
+      const rolePrefix = selectedRole ? `[${selectedRole}] ` : '';
       aiPresets.style.display = 'none';
       aiStatusBar.classList.add('visible');
-      aiStatusText.textContent = `✨「${label}」に一致する候補 ${matched.length}件`;
+      aiStatusText.textContent = `✨ ${rolePrefix}「${label}」に一致する候補 ${matched.length}件`;
 
       renderWorks();
     }
 
-    function applyConciergeResult(label, payload) {
+    function applyConciergeResult(label, selectedRole, payload) {
       const recs = Array.isArray(payload.recommendations) ? payload.recommendations : [];
       aiModeActive = true;
       aiOrderedIds = recs.map(r => r.id);
@@ -1111,23 +1156,26 @@
       relevanceOption.hidden = false;
       sortSelect.value = 'relevance';
 
+      const rolePrefix = selectedRole ? `[${selectedRole}] ` : '';
       aiPresets.style.display = 'none';
       aiStatusBar.classList.add('visible');
       const summaryPart = payload.summary ? ` — ${payload.summary}` : '';
-      aiStatusText.textContent = `✨「${label}」${summaryPart}（${recs.length}件）`;
+      aiStatusText.textContent = `✨ ${rolePrefix}「${label}」${summaryPart}（${recs.length}件）`;
 
       renderWorks();
     }
 
-    async function executeConciergeSearch(queryText) {
+    async function executeConciergeSearch(queryText, selectedRole) {
       const trimmed = queryText.trim();
+      const role = selectedRole || '';
       if (!trimmed) {
         clearAiSearch();
         return;
       }
 
-      if (conciergeCacheMap.has(trimmed)) {
-        applyConciergeResult(trimmed, conciergeCacheMap.get(trimmed));
+      const cacheKey = `${role}::${trimmed}`;
+      if (conciergeCacheMap.has(cacheKey)) {
+        applyConciergeResult(trimmed, role, conciergeCacheMap.get(cacheKey));
         return;
       }
 
@@ -1150,6 +1198,7 @@
           body: JSON.stringify({
             mode: 'concierge',
             query: trimmed,
+            targetRole: role,
             works: worksPayload
           })
         });
@@ -1166,9 +1215,9 @@
           recommendations: Array.isArray(data.recommendations) ? data.recommendations : []
         };
 
-        conciergeCacheMap.set(trimmed, resultPayload);
+        conciergeCacheMap.set(cacheKey, resultPayload);
         saveConciergeCache();
-        applyConciergeResult(trimmed, resultPayload);
+        applyConciergeResult(trimmed, role, resultPayload);
       } catch (err) {
         console.error(err);
         let errSummary = '検索エラーが発生しました。時間をおいてお試しください';
@@ -1177,7 +1226,7 @@
         } else if (err.message === 'INVALID_QUERY') {
           errSummary = '入力内容を確認してください';
         }
-        applyConciergeResult(trimmed, { summary: errSummary, recommendations: [] });
+        applyConciergeResult(trimmed, role, { summary: errSummary, recommendations: [] });
       } finally {
         aiSearchBtn.disabled = false;
         aiSearchBtn.textContent = 'AI相談';
@@ -1201,9 +1250,19 @@
       renderWorks();
     }
 
+    aiRoleSelect.addEventListener('change', () => {
+      const role = aiRoleSelect.value;
+      syncRoleFilterButton(role);
+      if (aiModeActive && aiSearchInput.value.trim()) {
+        executeConciergeSearch(aiSearchInput.value, role);
+      } else if (currentFilter !== 'all' || aiModeActive) {
+        renderWorks();
+      }
+    });
+
     aiSearchForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      executeConciergeSearch(aiSearchInput.value);
+      executeConciergeSearch(aiSearchInput.value, aiRoleSelect.value);
     });
 
     aiSearchInput.addEventListener('input', () => {
@@ -1225,7 +1284,7 @@
         const terms = chip.dataset.terms || label;
         aiSearchInput.value = label;
         aiClearBtn.classList.add('visible');
-        filterByPresetTerms(terms, label);
+        filterByPresetTerms(terms, label, aiRoleSelect.value);
       });
     });
 
@@ -1281,11 +1340,13 @@
 
         const weiboBadgeHtml = work.platform === 'weibo' ? '<div class="weibo-badge">Weibo</div>' : '';
 
-        let reasonHtml = '';
+        let reasonEl = null;
         if (aiModeActive) {
           const reasonText = aiReasonsMap.get(work.id);
           if (reasonText) {
-            reasonHtml = `<div class="card-ai-reason">💡 ${reasonText}</div>`;
+            reasonEl = document.createElement('div');
+            reasonEl.className = 'card-ai-reason';
+            reasonEl.textContent = `💡 ${reasonText}`;
           }
         }
 
@@ -1298,12 +1359,16 @@
           </div>
           <div class="card-info">
             <div class="card-title">${work.title}</div>
-            ${reasonHtml}
             <div class="card-tags">
               ${work.tags.map(t => `<span class="tag ${getTagClass(t)}">${t}</span>`).join('')}
             </div>
           </div>
         `;
+        if (reasonEl) {
+          const cardInfo = card.querySelector('.card-info');
+          const cardTags = card.querySelector('.card-tags');
+          cardInfo.insertBefore(reasonEl, cardTags);
+        }
         card.addEventListener('click', () => openModal(work));
         grid.appendChild(card);
 
@@ -1373,6 +1438,7 @@
 
       setTimeout(() => {
         currentFilter = newFilter;
+        aiRoleSelect.value = newFilter === 'all' ? '' : newFilter;
         filterBtns.forEach(b => {
           if (b.dataset.filter === newFilter) {
             b.classList.add('active');
