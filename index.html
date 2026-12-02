@@ -299,31 +299,6 @@
       cursor: wait;
     }
 
-    /* PC時は6タグを横1列に配置 */
-    .ai-presets {
-      display: flex;
-      flex-wrap: nowrap;
-      justify-content: center;
-      gap: 5px;
-      width: 100%;
-    }
-    .ai-preset-chip {
-      background-color: var(--ai-bg);
-      color: var(--ai-accent);
-      border: 1px solid transparent;
-      border-radius: 12px;
-      padding: 3px 8px;
-      font-size: 0.65rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: border-color 0.15s, transform 0.15s;
-    }
-    .ai-preset-chip:hover {
-      border-color: var(--ai-accent);
-      transform: translateY(-1px);
-    }
-
     .ai-status-bar {
       display: none;
       align-items: center;
@@ -649,21 +624,6 @@
       .ai-search-input { font-size: 0.74rem; min-width: 140px; }
       .ai-search-btn { font-size: 0.68rem; padding: 4px 10px; }
 
-      /* スマホ時は3列×2行の均等グリッドでピシッと配置 */
-      .ai-presets {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 5px;
-        max-width: 560px;
-      }
-      .ai-preset-chip {
-        font-size: 0.58rem;
-        padding: 4px 4px;
-        text-align: center;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
       .filter-btn { padding: 5px 10px; font-size: 0.72rem; }
       .sort-select { padding: 4px 8px; font-size: 0.72rem; }
       .shop-btn { padding: 4px 10px; font-size: 0.72rem; }
@@ -780,22 +740,13 @@
             type="text"
             id="ai-search-input"
             class="ai-search-input"
-            placeholder="作りたい曲のイメージで相談（例：切ない恋の実績が見たい）"
+            placeholder="例：疾走感あるロックの作詞、切ないアイドル曲など"
             maxlength="120"
             autocomplete="off"
           >
           <button type="button" id="ai-clear-btn" class="ai-clear-btn" title="検索をクリア">&times;</button>
-          <button type="submit" id="ai-search-btn" class="ai-search-btn">AI相談</button>
+          <button type="submit" id="ai-search-btn" class="ai-search-btn">AIで探す</button>
         </form>
-
-        <div class="ai-presets" id="ai-presets">
-          <button type="button" class="ai-preset-chip" data-label="ロック・疾走感" data-terms="ロック バンド ギター 疾走 ラウド 熱い">ロック・疾走感</button>
-          <button type="button" class="ai-preset-chip" data-label="ダーク・サイバー" data-terms="ダーク サイバー デジタル シンセ 夜 シリアス クール">ダーク・サイバー</button>
-          <button type="button" class="ai-preset-chip" data-label="かわいい・アイドル" data-terms="かわいい アイドル ポップ キュート 華やか キラキラ">かわいい・アイドル</button>
-          <button type="button" class="ai-preset-chip" data-label="エモ・切ない" data-terms="エモ 切ない 涙 バラード 恋 哀愁">エモ・切ない</button>
-          <button type="button" class="ai-preset-chip" data-label="爽やか・青春" data-terms="爽やか 青春 夏 応援 前向き 透明">爽やか・青春</button>
-          <button type="button" class="ai-preset-chip" data-label="カオス・中毒性" data-terms="カオス 中毒 電波 クセ 変拍子 コミカル 遊び心">カオス・中毒性</button>
-        </div>
 
         <div class="ai-status-bar" id="ai-status-bar">
           <span id="ai-status-text"></span>
@@ -851,6 +802,15 @@
       "動画": "PLSkUQA5PfT3s",
       "依頼実績": "PLeyLqz_ki5Sg",
       "コラボ": "PLe1yTjYpxYG4"
+    };
+
+    const ROLE_PLACEHOLDERS = {
+      "": "例：疾走感あるロックの作詞、切ないアイドル曲など",
+      "作詞": "例：切ない片思いの歌詞、言葉遊びのある電波系など",
+      "作曲": "例：激しいラウドロック、キラキラしたアイドル曲など",
+      "MIX": "例：迫力あるロックバンド風、透明感あるボーカル処理など",
+      "歌唱": "例：力強いハイトーンロック、感情的なバラード歌唱など",
+      "動画": "例：歌詞が映えるリリックMV、疾走感ある演出など"
     };
 
     const WEIBO_WORKS = [
@@ -927,10 +887,13 @@
     const aiSearchInput = document.getElementById('ai-search-input');
     const aiSearchBtn = document.getElementById('ai-search-btn');
     const aiClearBtn = document.getElementById('ai-clear-btn');
-    const aiPresets = document.getElementById('ai-presets');
     const aiStatusBar = document.getElementById('ai-status-bar');
     const aiStatusText = document.getElementById('ai-status-text');
     const aiStatusReset = document.getElementById('ai-status-reset');
+
+    function updateSearchPlaceholder(role) {
+      aiSearchInput.placeholder = ROLE_PLACEHOLDERS[role] || ROLE_PLACEHOLDERS[""];
+    }
 
     function initTheme() {
       const savedTheme = localStorage.getItem('portfolio-theme');
@@ -951,6 +914,7 @@
     });
 
     initTheme();
+    updateSearchPlaceholder(aiRoleSelect.value);
 
     try {
       const savedConcierge = JSON.parse(sessionStorage.getItem(CONCIERGE_CACHE_KEY) || '{}');
@@ -1108,59 +1072,6 @@
       });
     }
 
-    function filterByPresetTerms(termsText, label, selectedRole) {
-      const terms = termsText
-        .toLowerCase()
-        .split(/\s+/)
-        .map(t => t.trim())
-        .filter(Boolean);
-
-      const matched = [];
-      for (const work of allWorksMap.values()) {
-        if (selectedRole && !work.tags.includes(selectedRole)) {
-          continue;
-        }
-
-        const haystack = [
-          work.title,
-          work.description || '',
-          work.tags.join(' '),
-          work.isClientWork ? '依頼実績 client' : '',
-          work.isCollabWork ? 'コラボ collab' : ''
-        ].join(' ').toLowerCase();
-
-        const hits = terms.filter(term => haystack.includes(term));
-        if (hits.length > 0) {
-          matched.push({
-            id: work.id,
-            hitsCount: hits.length,
-            publishedAt: work.publishedAt,
-            reason: `「${hits.slice(0, 2).join('・')}」に関連する表記あり`
-          });
-        }
-      }
-
-      matched.sort((a, b) => (b.hitsCount - a.hitsCount) || (b.publishedAt - a.publishedAt));
-
-      aiModeActive = true;
-      aiOrderedIds = matched.map(m => m.id);
-      aiReasonsMap.clear();
-      matched.forEach(m => aiReasonsMap.set(m.id, m.reason));
-
-      if (sortSelect.value !== 'relevance') {
-        previousSortBeforeAi = sortSelect.value;
-      }
-      relevanceOption.hidden = false;
-      sortSelect.value = 'relevance';
-
-      const rolePrefix = selectedRole ? `[${selectedRole}] ` : '';
-      aiPresets.style.display = 'none';
-      aiStatusBar.classList.add('visible');
-      aiStatusText.textContent = `✨ ${rolePrefix}「${label}」に一致する候補 ${matched.length}件`;
-
-      renderWorks();
-    }
-
     function applyConciergeResult(label, selectedRole, payload) {
       const recs = Array.isArray(payload.recommendations) ? payload.recommendations : [];
       aiModeActive = true;
@@ -1174,11 +1085,10 @@
       relevanceOption.hidden = false;
       sortSelect.value = 'relevance';
 
-      const rolePrefix = selectedRole ? `[${selectedRole}] ` : '';
-      aiPresets.style.display = 'none';
+      const rolePrefix = selectedRole ? `職種：${selectedRole} ｜` : '';
       aiStatusBar.classList.add('visible');
-      const summaryPart = payload.summary ? ` — ${payload.summary}` : '';
-      aiStatusText.textContent = `✨ ${rolePrefix}「${label}」${summaryPart}（${recs.length}件）`;
+      const summaryPart = payload.summary ? `（${payload.summary}）` : '';
+      aiStatusText.textContent = `✨ ${rolePrefix}「${label}」のおすすめ ${recs.length}件${summaryPart}`;
 
       renderWorks();
     }
@@ -1198,7 +1108,7 @@
       }
 
       aiSearchBtn.disabled = true;
-      aiSearchBtn.textContent = 'AI選定中...';
+      aiSearchBtn.textContent = '候補を選定中...';
 
       try {
         const worksPayload = Array.from(allWorksMap.values()).map(w => ({
@@ -1247,7 +1157,7 @@
         applyConciergeResult(trimmed, role, { summary: errSummary, recommendations: [] });
       } finally {
         aiSearchBtn.disabled = false;
-        aiSearchBtn.textContent = 'AI相談';
+        aiSearchBtn.textContent = 'AIで探す';
       }
     }
 
@@ -1258,7 +1168,6 @@
       aiSearchInput.value = '';
       aiClearBtn.classList.remove('visible');
       aiStatusBar.classList.remove('visible');
-      aiPresets.style.display = '';
 
       relevanceOption.hidden = true;
       if (sortSelect.value === 'relevance') {
@@ -1270,6 +1179,7 @@
 
     aiRoleSelect.addEventListener('change', () => {
       const role = aiRoleSelect.value;
+      updateSearchPlaceholder(role);
       syncRoleFilterButton(role);
       if (aiModeActive && aiSearchInput.value.trim()) {
         executeConciergeSearch(aiSearchInput.value, role);
@@ -1295,16 +1205,6 @@
 
     aiClearBtn.addEventListener('click', clearAiSearch);
     aiStatusReset.addEventListener('click', clearAiSearch);
-
-    document.querySelectorAll('.ai-preset-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const label = chip.dataset.label || chip.textContent.trim();
-        const terms = chip.dataset.terms || label;
-        aiSearchInput.value = label;
-        aiClearBtn.classList.add('visible');
-        filterByPresetTerms(terms, label, aiRoleSelect.value);
-      });
-    });
 
     function getTagClass(tag) {
       const validTags = ['作詞', '作曲', 'MIX', '歌唱', '動画'];
@@ -1338,7 +1238,7 @@
 
       if (filteredWorks.length === 0) {
         const emptyMsg = aiModeActive
-          ? '条件に合う候補が見つかりませんでした。「解除」を押すか、別のイメージで相談してみてください。'
+          ? '条件に合う候補が見つかりませんでした。職種を「すべて」に戻すか、別の言葉で試してみてください。'
           : '該当する作品がありません。';
         grid.innerHTML = `<div class="loading">${emptyMsg}</div>`;
         return;
@@ -1403,6 +1303,13 @@
       return '';
     }
 
+    function formatModalAnalysisLabel(text) {
+      const prefix = aiModeActive
+        ? '✨ ご要望とのマッチポイント：'
+        : '✨ この作品の聴きどころ・特徴：';
+      return `${prefix}${text}`;
+    }
+
     async function fetchAndRenderVideoAnalysis(work, seq) {
       const role = aiRoleSelect.value || '';
       const query = aiModeActive ? aiSearchInput.value.trim() : '';
@@ -1423,13 +1330,13 @@
         if (seq !== modalRequestSeq) return;
         modalAiReason.classList.remove('is-loading');
         modalAiReason.style.display = 'block';
-        modalAiReason.textContent = `✨ 動画解説：${videoAnalysisCacheMap.get(cacheKey)}`;
+        modalAiReason.textContent = formatModalAnalysisLabel(videoAnalysisCacheMap.get(cacheKey));
         return;
       }
 
       modalAiReason.classList.add('is-loading');
       modalAiReason.style.display = 'block';
-      modalAiReason.textContent = '✨ 動画を聴いて・見て解説を作成中...';
+      modalAiReason.textContent = '✨ 実際の音・映像を確認して解説を作成中...';
 
       try {
         const response = await fetch('/api/analyze-video', {
@@ -1466,7 +1373,7 @@
 
         modalAiReason.classList.remove('is-loading');
         modalAiReason.style.display = 'block';
-        modalAiReason.textContent = `✨ 動画解説：${analysisText}`;
+        modalAiReason.textContent = formatModalAnalysisLabel(analysisText);
       } catch (_) {
         if (seq !== modalRequestSeq) return;
         modalAiReason.classList.remove('is-loading');
@@ -1550,7 +1457,9 @@
 
       setTimeout(() => {
         currentFilter = newFilter;
-        aiRoleSelect.value = newFilter === 'all' ? '' : newFilter;
+        const roleValue = newFilter === 'all' ? '' : newFilter;
+        aiRoleSelect.value = roleValue;
+        updateSearchPlaceholder(roleValue);
         filterBtns.forEach(b => {
           if (b.dataset.filter === newFilter) {
             b.classList.add('active');
