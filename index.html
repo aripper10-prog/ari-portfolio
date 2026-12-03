@@ -865,6 +865,8 @@
     let aiReasonsMap = new Map();
     let previousSortBeforeAi = 'newest';
     let modalRequestSeq = 0;
+    let isModalOpen = false;
+    let pushedModalHistory = false;
 
     const gridWrapper = document.getElementById('grid-wrapper');
     const grid = document.getElementById('portfolio-grid');
@@ -1387,9 +1389,32 @@
       }
     }
 
+    function hideModalVisuals() {
+      modalRequestSeq += 1;
+      isModalOpen = false;
+      modal.classList.remove('active');
+      setTimeout(() => {
+        if (!isModalOpen) {
+          modal.style.display = 'none';
+          videoContainer.innerHTML = '';
+          modalAiReason.style.display = 'none';
+          modalAiReason.textContent = '';
+          modalAiReason.classList.remove('is-loading');
+        }
+      }, 250);
+    }
+
     function openModal(work) {
       modalRequestSeq += 1;
       const currentSeq = modalRequestSeq;
+      isModalOpen = true;
+
+      try {
+        history.pushState({ portfolioModal: true }, '');
+        pushedModalHistory = true;
+      } catch (_) {
+        pushedModalHistory = false;
+      }
 
       modalTitle.textContent = work.title;
 
@@ -1436,16 +1461,24 @@
     }
 
     function closeModal() {
-      modalRequestSeq += 1;
-      modal.classList.remove('active');
-      setTimeout(() => {
-        modal.style.display = 'none';
-        videoContainer.innerHTML = '';
-        modalAiReason.style.display = 'none';
-        modalAiReason.textContent = '';
-        modalAiReason.classList.remove('is-loading');
-      }, 250);
+      if (!isModalOpen) return;
+      const shouldPopHistory = pushedModalHistory;
+      pushedModalHistory = false;
+      hideModalVisuals();
+
+      if (shouldPopHistory) {
+        try {
+          history.back();
+        } catch (_) {}
+      }
     }
+
+    window.addEventListener('popstate', () => {
+      if (isModalOpen) {
+        pushedModalHistory = false;
+        hideModalVisuals();
+      }
+    });
 
     function setFilterWithAnimation(newFilter, direction = 'left') {
       if (currentFilter === newFilter) return;
